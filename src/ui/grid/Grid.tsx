@@ -50,9 +50,13 @@ export function Grid({
     .filter((c): c is Court => c !== undefined);
   const rounds = [...day.rounds].sort((a, b) => a.index - b.index);
 
+  // Fixed layout splits width evenly, so give each court a floor width; table then overflows
+  // (wrap scrolls) instead of crushing columns when there are many courts.
+  const tableMinWidth = 60 + courts.length * 150;
+
   return (
     <div className={styles.wrap} data-disabled={disabled}>
-      <table className={styles.grid}>
+      <table className={styles.grid} style={{ minWidth: tableMinWidth }}>
         <thead>
           <tr>
             <th className={styles.corner} scope="col">
