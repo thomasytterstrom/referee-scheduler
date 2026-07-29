@@ -159,7 +159,7 @@ export async function setLastOpenedId(id: string): Promise<void> {
 // Returns a `(rec) => void` to call on every mutation; the final call in a burst wins.
 export function createAutosave(
   delayMs = 500,
-): (rec: { id: string; name: string; tournament: Tournament }) => void {
+): (rec: { id: string; name: string; tournament: Tournament; status?: TournamentStatus }) => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   return (rec) => {
     if (timer) clearTimeout(timer);

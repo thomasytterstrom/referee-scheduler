@@ -16,12 +16,15 @@ import { mergeImport } from "../../import/fixtures.ts";
 import type { SlotKind } from "../grid/Grid.tsx";
 import type { Sol } from "../../domain/types.ts";
 import { applySol, type RefIndexMap } from "../../model/adapter.ts";
+import type { TournamentStatus } from "../../persistence/db.ts";
 import { createAutosave } from "../../persistence/db.ts";
 
 export interface Store {
   id: string;
   name: string;
   tournament: Tournament;
+  status: TournamentStatus;
+  readOnly: boolean;
   dayIndex: number;
   /** True when a concurrent cloud save was detected — prompt user to reload. */
   conflict: boolean;
@@ -95,6 +98,8 @@ export interface StoreInit {
   id: string;
   name: string;
   tournament: Tournament;
+  status?: TournamentStatus;
+  readOnly?: boolean;
   /** Present when this tournament was loaded from cloud storage. */
   ownerId?: string;
   cloudUpdatedAt?: string;
@@ -103,12 +108,15 @@ export interface StoreInit {
     id: string;
     name: string;
     tournament: Tournament;
+    status: TournamentStatus;
     lastKnownUpdatedAt: string | null;
   }) => Promise<{ ok: boolean; reason?: string; updatedAt?: string }>;
 }
 
 export function StoreProvider({ initial, children }: { initial: StoreInit; children: ReactNode }) {
-  const [name, setName] = useState(initial.name);
+  const status = initial.status ?? "active";
+  const readOnly = initial.readOnly ?? false;
+  const [name, setStoreName] = useState(initial.name);
   const [tournament, setTournament] = useState<Tournament>(() => {
     const t = structuredClone(initial.tournament);
     ensureAvailability(t);
@@ -123,6 +131,7 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
     id: string;
     name: string;
     tournament: Tournament;
+    status: TournamentStatus;
   } | null>(null);
   const cloudSaveInFlight = useRef(false);
 
@@ -151,7 +160,7 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
   }, [initial.onCloudSave]);
 
   const queueCloudSave = useCallback(
-    (rec: { id: string; name: string; tournament: Tournament }) => {
+    (rec: { id: string; name: string; tournament: Tournament; status: TournamentStatus }) => {
       if (!initial.onCloudSave) return;
       pendingCloudSave.current = rec;
       void flushCloudSaves();
@@ -160,26 +169,43 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
   );
 
   useEffect(() => {
-    autosave({ id: initial.id, name, tournament });
-    if (initial.onCloudSave) queueCloudSave({ id: initial.id, name, tournament });
-  }, [autosave, initial.id, name, tournament, queueCloudSave, initial.onCloudSave]);
+    if (readOnly) return;
+    autosave({ id: initial.id, name, tournament, status });
+    if (initial.onCloudSave) queueCloudSave({ id: initial.id, name, tournament, status });
+  }, [
+    autosave,
+    initial.id,
+    name,
+    tournament,
+    queueCloudSave,
+    initial.onCloudSave,
+    readOnly,
+    status,
+  ]);
 
-  const mutate = (fn: (t: Tournament) => void) =>
+  const mutate = (fn: (t: Tournament) => void) => {
+    if (readOnly) return;
     setTournament((prev) => {
       const next = structuredClone(prev);
       fn(next);
       return next;
     });
+  };
 
   const store: Store = {
     id: initial.id,
     name,
     tournament,
+    status,
+    readOnly,
     dayIndex,
     conflict,
     clearConflict: () => setConflict(false),
 
-    setName,
+    setName(nextName) {
+      if (readOnly) return;
+      setStoreName(nextName);
+    },
     setDayIndex,
 
     addReferee(ref) {
@@ -251,11 +277,13 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
 
     importMatches(inputs) {
       const result = mergeImport(tournament, inputs);
+      if (readOnly) return result;
       ensureAvailability(result.tournament);
       setTournament(result.tournament);
       return result;
     },
     replaceTournament(t) {
+      if (readOnly) return;
       const next = structuredClone(t);
       ensureAvailability(next);
       setTournament(next);

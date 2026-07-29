@@ -7,17 +7,23 @@ export function FileDrop({
   accept,
   label,
   multiple = false,
+  disabled = false,
   onFiles,
 }: {
   accept: string;
   label: string;
   multiple?: boolean;
+  disabled?: boolean;
   onFiles: (files: File[]) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
-  const pick = () => inputRef.current?.click();
+  const pick = () => {
+    if (disabled) return;
+    inputRef.current?.click();
+  };
   const emit = (list: FileList | null) => {
+    if (disabled) return;
     if (!list) return;
     const files = Array.from(list);
     if (files.length === 0) return;
@@ -26,26 +32,31 @@ export function FileDrop({
 
   return (
     <div
-      className={`flex min-h-24 cursor-pointer items-center justify-center rounded-md border-2 border-dashed p-4 text-center text-sm ${
-        over
-          ? "border-primary bg-accent text-primary"
-          : "border-input bg-muted text-muted-foreground hover:border-primary hover:bg-accent hover:text-primary"
+      className={`flex min-h-24 items-center justify-center rounded-md border-2 border-dashed p-4 text-center text-sm ${
+        disabled
+          ? "cursor-not-allowed border-input/70 bg-muted/60 text-muted-foreground/70"
+          : over
+            ? "cursor-pointer border-primary bg-accent text-primary"
+            : "cursor-pointer border-input bg-muted text-muted-foreground hover:border-primary hover:bg-accent hover:text-primary"
       }`}
       role="button"
-      tabIndex={0}
+      tabIndex={disabled ? -1 : 0}
       onClick={pick}
       onKeyDown={(e) => {
+        if (disabled) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           pick();
         }
       }}
       onDragOver={(e) => {
+        if (disabled) return;
         e.preventDefault();
         setOver(true);
       }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => {
+        if (disabled) return;
         e.preventDefault();
         setOver(false);
         emit(e.dataTransfer.files);
@@ -56,6 +67,7 @@ export function FileDrop({
         type="file"
         accept={accept}
         multiple={multiple}
+        disabled={disabled}
         hidden
         onChange={(e) => {
           emit(e.target.files);

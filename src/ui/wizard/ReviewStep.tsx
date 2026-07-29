@@ -11,9 +11,11 @@ import { StepHeader } from "../components/StepHeader.tsx";
 export function ReviewStep({
   bent = false,
   runReason = null,
+  readOnly = false,
 }: {
   bent?: boolean;
   runReason?: "budget" | "cancelled" | null;
+  readOnly?: boolean;
 }) {
   const store = useStore();
   const day = store.tournament.days[store.dayIndex];
@@ -33,6 +35,7 @@ export function ReviewStep({
             dayIndex={store.dayIndex}
             onPin={store.onPin}
             onOverride={store.onOverride}
+            disabled={readOnly}
           />
           <ReviewDrawer
             tournament={store.tournament}

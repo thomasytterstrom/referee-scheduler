@@ -76,6 +76,8 @@ export function Wizard({ onExit }: WizardProps) {
             className="h-9 flex-1 border-transparent bg-transparent text-lg font-semibold shadow-none hover:border-input focus-visible:border-input"
             value={store.name}
             aria-label={t("wizard.nameLabel")}
+            disabled={store.readOnly}
+            readOnly={store.readOnly}
             onChange={(e) => store.setName(e.target.value)}
           />
           <DaySwitcher />
@@ -101,14 +103,21 @@ export function Wizard({ onExit }: WizardProps) {
           </div>
         )}
 
+        {store.readOnly && (
+          <div className="border-b bg-muted/70 px-5 py-2 text-sm text-muted-foreground">
+            {t("tournamentCloud.readOnlyArchived")}
+          </div>
+        )}
+
         <section className="min-h-0 flex-1 overflow-auto p-5">
-          {step === "setup" && <SetupStep />}
-          {step === "import" && <ImportStep />}
-          {step === "generate" && <GenerateStep onGenerate={solve.start} />}
+          {step === "setup" && <SetupStep readOnly={store.readOnly} />}
+          {step === "import" && <ImportStep readOnly={store.readOnly} />}
+          {step === "generate" && <GenerateStep onGenerate={solve.start} disabled={store.readOnly} />}
           {step === "review" && (
             <ReviewStep
               bent={solve.lastRun?.bent ?? false}
               runReason={solve.lastRun?.reason === "converged" ? null : (solve.lastRun?.reason ?? null)}
+              readOnly={store.readOnly}
             />
           )}
           {step === "export" && <ExportStep />}

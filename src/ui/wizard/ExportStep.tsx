@@ -38,7 +38,12 @@ export function ExportStep() {
   };
 
   const save = async () => {
-    await saveTournament({ id: store.id, name: store.name, tournament: store.tournament });
+    await saveTournament({
+      id: store.id,
+      name: store.name,
+      tournament: store.tournament,
+      status: store.status,
+    });
     await setLastOpenedId(store.id);
     setSaved(true);
   };

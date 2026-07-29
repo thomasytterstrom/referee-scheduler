@@ -88,7 +88,13 @@ export async function loadCloudTournament(
 
 export async function saveCloudTournament(
   client: SchedulerSupabaseClient,
-  rec: { id: string; name: string; tournament: Tournament; lastKnownUpdatedAt: string | null },
+  rec: {
+    id: string;
+    name: string;
+    tournament: Tournament;
+    status: TournamentStatus;
+    lastKnownUpdatedAt: string | null;
+  },
   ownerId: string,
 ): Promise<SaveResult> {
   const now = new Date().toISOString();
@@ -114,7 +120,7 @@ export async function saveCloudTournament(
       id: rec.id,
       owner_id: ownerId,
       name: rec.name,
-      status: "active",
+      status: rec.status,
       data: rec.tournament,
       updated_at: now,
     },

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Archive, ArchiveRestore, Plus, Share2, Trash2, Upload } from "lucide-react";
 import type { Tournament } from "../../model/tournament.ts";
-import type { TournamentMeta } from "../../persistence/db.ts";
+import type { TournamentMeta, TournamentStatus } from "../../persistence/db.ts";
 import {
   deleteTournament,
   listTournaments,
@@ -27,10 +27,10 @@ export interface Active {
   id: string;
   name: string;
   tournament: Tournament;
+  status: TournamentStatus;
   /** Present when this tournament came from cloud storage. */
   ownerId?: string;
   isOwner?: boolean;
-  isArchived?: boolean;
   /** The updated_at the cloud row had when we loaded it — used for optimistic concurrency. */
   cloudUpdatedAt?: string;
 }
@@ -121,7 +121,12 @@ function CloudTournamentPicker({ onOpen }: { onOpen: (a: Active) => void | Promi
   const fileRef = useRef<HTMLInputElement>(null);
 
   const create = async () => {
-    const rec: Active = { id: newId(), name: t("wizard.picker.defaultName"), tournament: emptyTournament() };
+    const rec: Active = {
+      id: newId(),
+      name: t("wizard.picker.defaultName"),
+      tournament: emptyTournament(),
+      status: "active",
+    };
     await saveTournament(rec);
     await onOpen(rec);
   };
@@ -135,7 +140,7 @@ function CloudTournamentPicker({ onOpen }: { onOpen: (a: Active) => void | Promi
           .replace(/\.json$/i, "")
           .replace(/_\d{4}-\d{2}-\d{2}$/, "")
           .trim() || t("wizard.picker.defaultName");
-      const rec: Active = { id: newId(), name, tournament };
+      const rec: Active = { id: newId(), name, tournament, status: "active" };
       await saveTournament(rec);
       await onOpen(rec);
     } catch (e) {
@@ -147,13 +152,19 @@ function CloudTournamentPicker({ onOpen }: { onOpen: (a: Active) => void | Promi
     if (!client) return;
     const rec = await fetchCloudTournament(client, meta.id);
     if (!rec) return;
+    await saveTournament({
+      id: rec.id,
+      name: rec.name,
+      tournament: rec.tournament,
+      status: rec.status,
+    });
     await onOpen({
       id: rec.id,
       name: rec.name,
       tournament: rec.tournament,
+      status: rec.status,
       ownerId: rec.ownerId,
       isOwner: rec.isOwner,
-      isArchived: rec.status === "archived",
       cloudUpdatedAt: rec.updatedAt,
     });
   };
@@ -229,8 +240,7 @@ function CloudTournamentPicker({ onOpen }: { onOpen: (a: Active) => void | Promi
                 <Card className="flex-row items-center gap-3 p-2 transition-colors hover:border-primary">
                   <button
                     type="button"
-                    disabled={m.status === "archived"}
-                    className="flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-md px-3 py-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
+                    className="flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-md px-3 py-2 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     onClick={() => void openCloud(m)}
                   >
                     <span className="truncate font-semibold">
@@ -312,7 +322,12 @@ function LocalTournamentPicker({ onOpen }: { onOpen: (a: Active) => void | Promi
   }, []);
 
   const create = async () => {
-    const rec: Active = { id: newId(), name: t("wizard.picker.defaultName"), tournament: emptyTournament() };
+    const rec: Active = {
+      id: newId(),
+      name: t("wizard.picker.defaultName"),
+      tournament: emptyTournament(),
+      status: "active",
+    };
     await saveTournament(rec);
     await onOpen(rec);
   };
@@ -326,7 +341,7 @@ function LocalTournamentPicker({ onOpen }: { onOpen: (a: Active) => void | Promi
           .replace(/\.json$/i, "")
           .replace(/_\d{4}-\d{2}-\d{2}$/, "")
           .trim() || t("wizard.picker.defaultName");
-      const rec: Active = { id: newId(), name, tournament };
+      const rec: Active = { id: newId(), name, tournament, status: "active" };
       await saveTournament(rec);
       await onOpen(rec);
     } catch (e) {
@@ -336,7 +351,7 @@ function LocalTournamentPicker({ onOpen }: { onOpen: (a: Active) => void | Promi
 
   const openLocal = async (id: string) => {
     const rec = await loadTournament(id);
-    if (rec) await onOpen({ id: rec.id, name: rec.name, tournament: rec.tournament });
+    if (rec) await onOpen({ id: rec.id, name: rec.name, tournament: rec.tournament, status: rec.status });
   };
 
   const removeLocal = async (id: string) => {
