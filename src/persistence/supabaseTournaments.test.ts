@@ -43,7 +43,13 @@ describe("saveCloudTournament", () => {
     const client = mockClient();
     const result = await saveCloudTournament(
       client,
-      { id: "t1", name: "Test", tournament: emptyTournament(), lastKnownUpdatedAt: null },
+      {
+        id: "t1",
+        name: "Test",
+        tournament: emptyTournament(),
+        status: "active",
+        lastKnownUpdatedAt: null,
+      },
       "user-123",
     );
     expect(result.ok).toBe(true);
@@ -78,6 +84,7 @@ describe("saveCloudTournament", () => {
         id: "t1",
         name: "Test",
         tournament: emptyTournament(),
+        status: "active",
         lastKnownUpdatedAt: clientSawUpdatedAt,
       },
       "user-123",
@@ -112,6 +119,7 @@ describe("saveCloudTournament", () => {
         id: "t1",
         name: "Test",
         tournament: emptyTournament(),
+        status: "active",
         lastKnownUpdatedAt: sharedUpdatedAt,
       },
       "user-123",
@@ -144,6 +152,7 @@ describe("saveCloudTournament", () => {
         id: "t1",
         name: "Test",
         tournament: emptyTournament(),
+        status: "active",
         lastKnownUpdatedAt: "2024-01-01T00:00:00.000Z",
       },
       "user-123",
@@ -172,7 +181,13 @@ describe("saveCloudTournament", () => {
 
     const result = await saveCloudTournament(
       client,
-      { id: "t1", name: "Test", tournament: emptyTournament(), lastKnownUpdatedAt: null },
+      {
+        id: "t1",
+        name: "Test",
+        tournament: emptyTournament(),
+        status: "active",
+        lastKnownUpdatedAt: null,
+      },
       "user-123",
     );
     expect(result.ok).toBe(false);

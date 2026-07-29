@@ -235,6 +235,7 @@
     "unarchive": "Restore",
     "conflict": "This tournament was modified elsewhere — your unsaved changes may overwrite theirs.",
     "conflictReload": "Reload latest",
+    "readOnlyArchived": "This tournament is archived and opens in read-only mode. Restore it from the picker to edit.",
     "filter": {
       "active": "Active",
       "archived": "Archived",

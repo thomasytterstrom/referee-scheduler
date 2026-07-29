@@ -15,13 +15,14 @@ function importedCount(result: MergeResult): number {
   return result.fileCounts.reduce((sum, file) => sum + file.matchCount, 0);
 }
 
-export function ImportStep() {
+export function ImportStep({ readOnly = false }: { readOnly?: boolean }) {
   const store = useStore();
   const [text, setText] = useState("");
   const [result, setResult] = useState<MergeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const run = (inputs: ImportSource[]) => {
+    if (readOnly) return;
     try {
       setError(null);
       setResult(store.importMatches(inputs));
@@ -32,6 +33,7 @@ export function ImportStep() {
   };
 
   const onFiles = async (files: File[]) => {
+    if (readOnly) return;
     try {
       const inputs = await Promise.all(
         files.map(async (file) => ({
@@ -54,6 +56,7 @@ export function ImportStep() {
         accept=".xlsx,.csv,.tsv"
         label={t("wizard.import.upload")}
         multiple
+        disabled={readOnly}
         onFiles={onFiles}
       />
 
@@ -62,11 +65,12 @@ export function ImportStep() {
         rows={6}
         value={text}
         placeholder={t("wizard.import.paste")}
+        disabled={readOnly}
         onChange={(e) => setText(e.target.value)}
       />
       <div className="flex gap-1.5">
         <Button
-          disabled={!text.trim()}
+          disabled={readOnly || !text.trim()}
           onClick={() => run([{ name: t("wizard.import.pasteSource"), input: text }])}
         >
           {t("common.import")}

@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import type { ReactNode } from "react";
 import type { SchedulerSupabaseClient } from "../../persistence/supabaseClient.ts";
 import type { TournamentStatus } from "../../persistence/db.ts";
-import { listTournaments } from "../../persistence/db.ts";
+import { listTournaments, loadTournament } from "../../persistence/db.ts";
 import type {
   CloudEditorRecord,
   CloudTournamentMeta,
@@ -34,7 +34,13 @@ export interface CloudTournamentsState {
   refresh(): Promise<void>;
 
   save(
-    rec: { id: string; name: string; tournament: Tournament; lastKnownUpdatedAt: string | null },
+    rec: {
+      id: string;
+      name: string;
+      tournament: Tournament;
+      status: TournamentStatus;
+      lastKnownUpdatedAt: string | null;
+    },
     ownerId: string,
   ): Promise<SaveResult>;
 
@@ -81,16 +87,16 @@ export function CloudTournamentsProvider({
     setMigrated(true);
     void (async () => {
       try {
-        const local = await listTournaments();
+        const localMetas = await listTournaments();
+        const localRows = await Promise.all(
+          localMetas.map(async (m) => {
+            const rec = await loadTournament(m.id);
+            return rec ? { id: rec.id, name: rec.name, tournament: rec.tournament } : null;
+          }),
+        );
         await migrateLocalTournamentsToCloud(
           client,
-          local.map((m) => ({
-            id: m.id,
-            name: m.name,
-            // We don't have the full tournament object here; load from IndexedDB is done in migrate.
-            // Pass an empty placeholder — the migration layer will skip already-uploaded ids anyway.
-            tournament: { referees: [], courts: [], days: [] } as Tournament,
-          })),
+          localRows.filter(Boolean) as Array<{ id: string; name: string; tournament: Tournament }>,
           userId,
         );
       } catch {
@@ -110,7 +116,9 @@ export function CloudTournamentsProvider({
       if (result.ok) {
         setList((prev) =>
           prev.map((m) =>
-            m.id === rec.id ? { ...m, name: rec.name, updatedAt: result.updatedAt } : m,
+            m.id === rec.id
+              ? { ...m, name: rec.name, status: rec.status, updatedAt: result.updatedAt }
+              : m,
           ),
         );
       }

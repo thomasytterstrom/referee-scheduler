@@ -11,7 +11,7 @@ import { Input } from "@/ui/shadcn/ui/input";
 import { Checkbox } from "@/ui/shadcn/ui/checkbox";
 import { StepHeader } from "../components/StepHeader.tsx";
 
-export function SetupStep() {
+export function SetupStep({ readOnly = false }: { readOnly?: boolean }) {
   const store = useStore();
   const dir = useDirectory();
   const [refName, setRefName] = useState("");
@@ -25,6 +25,7 @@ export function SetupStep() {
   const suggestions = sortByName(dir.library).filter((r) => !rosterIds.has(r.id));
 
   const addReferee = () => {
+    if (readOnly) return;
     const name = refName.trim();
     if (!name) return;
     const { ref } = dir.addByName(name); // create-or-reuse in the directory (auto-upsert)
@@ -32,6 +33,7 @@ export function SetupStep() {
     setRefName("");
   };
   const addCourt = () => {
+    if (readOnly) return;
     if (courtName.trim()) {
       store.addCourt(courtName);
       setCourtName("");
@@ -52,12 +54,14 @@ export function SetupStep() {
                 <Input
                   className="flex-1"
                   value={r.name}
+                  disabled={readOnly}
                   onChange={(e) => store.renameReferee(r.id, e.target.value)}
                 />
                 <Button
                   variant="destructive"
                   size="icon"
                   aria-label={t("common.delete")}
+                  disabled={readOnly}
                   onClick={() => store.removeReferee(r.id)}
                 >
                   ×
@@ -74,6 +78,7 @@ export function SetupStep() {
               value={refName}
               list="referee-library"
               placeholder={t("wizard.setup.refereeName")}
+              disabled={readOnly}
               onChange={(e) => setRefName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addReferee()}
             />
@@ -82,7 +87,7 @@ export function SetupStep() {
                 <option key={r.id} value={r.name} />
               ))}
             </datalist>
-            <Button disabled={!refName.trim()} onClick={addReferee}>
+            <Button disabled={readOnly || !refName.trim()} onClick={addReferee}>
               {t("wizard.setup.addReferee")}
             </Button>
           </div>
@@ -96,12 +101,14 @@ export function SetupStep() {
                 <Input
                   className="flex-1"
                   value={c.name}
+                  disabled={readOnly}
                   onChange={(e) => store.renameCourt(c.id, e.target.value)}
                 />
                 <Button
                   variant="destructive"
                   size="icon"
                   aria-label={t("common.delete")}
+                  disabled={readOnly}
                   onClick={() => store.removeCourt(c.id)}
                 >
                   ×
@@ -117,10 +124,11 @@ export function SetupStep() {
               className="flex-1"
               value={courtName}
               placeholder={t("wizard.setup.courtName")}
+              disabled={readOnly}
               onChange={(e) => setCourtName(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addCourt()}
             />
-            <Button disabled={!courtName.trim()} onClick={addCourt}>
+            <Button disabled={readOnly || !courtName.trim()} onClick={addCourt}>
               {t("wizard.setup.addCourt")}
             </Button>
           </div>
@@ -136,6 +144,7 @@ export function SetupStep() {
             {store.tournament.courts.map((c) => (
               <label key={c.id} className="flex items-center gap-2 rounded-md border px-2.5 py-1.5">
                 <Checkbox
+                  disabled={readOnly}
                   checked={day.availableCourtIds.includes(c.id)}
                   onCheckedChange={(v) => store.toggleCourtOnDay(store.dayIndex, c.id, v === true)}
                 />

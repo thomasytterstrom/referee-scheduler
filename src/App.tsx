@@ -6,7 +6,7 @@
 // CloudTournamentsProvider wraps the picker so the cloud list is available and saves are dual-written.
 
 import { useEffect, useState } from "react";
-import { getLastOpenedId, listTournaments, loadTournament, setLastOpenedId } from "./persistence/db.ts";
+import { getLastOpenedId, loadTournament, setLastOpenedId } from "./persistence/db.ts";
 import { StoreProvider } from "./ui/state/store.tsx";
 import { CloudDirectoryProvider, useCloudDirectory } from "./ui/state/cloudDirectory.tsx";
 import { CloudTournamentsProvider } from "./ui/state/cloudTournaments.tsx";
@@ -15,14 +15,12 @@ import { Wizard } from "./ui/wizard/Wizard.tsx";
 import { TournamentPicker } from "./ui/picker/TournamentPicker.tsx";
 import { RefereeLibrary } from "./ui/picker/RefereeLibrary.tsx";
 import type { Active } from "./ui/picker/TournamentPicker.tsx";
-import { migrateLocalTournamentsToCloud } from "./persistence/supabaseTournaments.ts";
 import { saveCloudTournament } from "./persistence/supabaseTournaments.ts";
 
 function AppInner() {
   const { session, client } = useCloudDirectory();
   const [active, setActive] = useState<Active | null>(null);
   const [loading, setLoading] = useState(true);
-  const [migrationDone, setMigrationDone] = useState(false);
 
   // Re-run when auth state changes so the picker refreshes.
   useEffect(() => {
@@ -30,36 +28,11 @@ function AppInner() {
       const id = await getLastOpenedId();
       if (id) {
         const rec = await loadTournament(id);
-        if (rec) setActive({ id: rec.id, name: rec.name, tournament: rec.tournament });
+        if (rec) setActive({ id: rec.id, name: rec.name, tournament: rec.tournament, status: rec.status });
       }
       setLoading(false);
     })();
   }, []);
-
-  // First-sign-in migration: upload local tournaments to cloud once per session.
-  useEffect(() => {
-    if (!session || !client || migrationDone) return;
-    setMigrationDone(true);
-    void (async () => {
-      try {
-        const localMetas = await listTournaments();
-        const locals = await Promise.all(
-          localMetas.map(async (m) => {
-            const rec = await loadTournament(m.id);
-            return rec ? { id: rec.id, name: rec.name, tournament: rec.tournament } : null;
-          }),
-        );
-        const toUpload = locals.filter(Boolean) as Array<{
-          id: string;
-          name: string;
-          tournament: import("./model/tournament.ts").Tournament;
-        }>;
-        await migrateLocalTournamentsToCloud(client, toUpload, session.user.id);
-      } catch {
-        // Silent: local data is safe.
-      }
-    })();
-  }, [session, client, migrationDone]);
 
   const openActive = async (a: Active) => {
     await setLastOpenedId(a.id);
@@ -75,9 +48,10 @@ function AppInner() {
           id: string;
           name: string;
           tournament: import("./model/tournament.ts").Tournament;
+          status: import("./persistence/db.ts").TournamentStatus;
           lastKnownUpdatedAt: string | null;
         }) => {
-          const result = await saveCloudTournament(client, rec, session.user.id);
+        const result = await saveCloudTournament(client, rec, session.user.id);
           return result;
         }
       : undefined;
@@ -87,6 +61,7 @@ function AppInner() {
         ...active,
         ownerId: active.ownerId,
         cloudUpdatedAt: active.cloudUpdatedAt,
+        readOnly: active.status === "archived",
         onCloudSave: cloudSave,
       }
     : null;
