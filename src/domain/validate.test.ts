@@ -6,11 +6,18 @@ import { validate, feasibility } from "./validate.ts";
 import { emptySol } from "./types.ts";
 import type { Problem, Match, Sol } from "./types.ts";
 
-function makeProblem(N: number, R: number, matches: Match[], avail?: Uint8Array[]): Problem {
+function makeProblem(
+  N: number,
+  R: number,
+  matches: Match[],
+  avail?: Uint8Array[],
+  manualBusy?: Uint8Array[],
+  extraDutyDemandByRound?: Int32Array,
+): Problem {
   const roundMatches: number[][] = Array.from({ length: R }, () => []);
   matches.forEach((m, i) => roundMatches[m.round].push(i));
   const av = avail ?? Array.from({ length: N }, () => new Uint8Array(R).fill(1));
-  return { N, R, matches, avail: av, roundMatches };
+  return { N, R, matches, avail: av, manualBusy, extraDutyDemandByRound, roundMatches };
 }
 
 // N=4, R=2: match0 = Head+Asst round0 (0/1), match1 = Head-only round1 (2).
@@ -73,6 +80,14 @@ describe("validate — detects each hard violation", () => {
     s.head[1] = 0; // same ref, same round, different court
     expect(validate(p, s)).toContain("round 0: ref 0 double-booked");
   });
+
+  test("manual line-judge occupancy also counts as an existing duty in the round", () => {
+    const manualBusy = [new Uint8Array([1]), new Uint8Array([0])];
+    const p = makeProblem(2, 1, [{ court: 0, round: 0, gender: 0, needA: false }], undefined, manualBusy);
+    const s = emptySol(1);
+    s.head[0] = 0;
+    expect(validate(p, s)).toContain("round 0: ref 0 double-booked");
+  });
 });
 
 describe("feasibility — demand vs available refs per round", () => {
@@ -102,5 +117,13 @@ describe("feasibility — demand vs available refs per round", () => {
     const f = feasibility(p);
     expect(f.ok).toBe(true);
     expect(f.warnings).toContain("rounds 0..2: zero rest slack (rest rule may bend)");
+  });
+
+  test("required line-judge demand also counts toward round feasibility", () => {
+    const extraDemand = new Int32Array([2]);
+    const p = makeProblem(3, 1, [{ court: 0, round: 0, gender: 0, needA: true }], undefined, undefined, extraDemand);
+    const f = feasibility(p);
+    expect(f.ok).toBe(false);
+    expect(f.failures).toContain("round 0: demand 4 > available refs 3");
   });
 });

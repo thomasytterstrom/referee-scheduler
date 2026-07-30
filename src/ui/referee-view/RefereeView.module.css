@@ -72,13 +72,23 @@
 }
 
 .head,
-.assistant {
+.assistant,
+.lineRef1,
+.lineRef2 {
   /* background is applied inline (the ref color); assistant reads faded to tell the duties apart */
   color: var(--ref-cell-foreground);
 }
 
 .assistant {
   opacity: 0.62;
+}
+
+.lineRef1 {
+  opacity: 0.82;
+}
+
+.lineRef2 {
+  opacity: 0.72;
 }
 
 .sit {

@@ -15,7 +15,7 @@ export interface RefereeViewProps {
   dayIndex: number;
 }
 
-type Duty = "head" | "assistant" | "sit" | "unavailable";
+type Duty = "head" | "assistant" | "lineRef1" | "lineRef2" | "sit" | "unavailable";
 
 const round1 = (x: number): number => Math.round(x * 10) / 10;
 
@@ -41,12 +41,23 @@ export function RefereeView({ tournament, dayIndex }: RefereeViewProps) {
   for (const rnd of day.rounds) for (const m of rnd.matches) matchRound.set(m.id, rnd.index);
 
   // (refId:round) -> duty, scanned from the day's assignments (>=1 duty per ref per round is hard).
-  const duty = new Map<string, "head" | "assistant">();
+  const duty = new Map<string, Exclude<Duty, "sit" | "unavailable">>();
+  const manualBusy = new Set<string>();
   for (const asg of day.assignments) {
     const r = matchRound.get(asg.matchId);
     if (r === undefined) continue;
     if (asg.head.refId) duty.set(`${asg.head.refId}:${r}`, "head");
     if (asg.assistant?.refId) duty.set(`${asg.assistant.refId}:${r}`, "assistant");
+    if (asg.lineRef1?.refId) {
+      const key = `${asg.lineRef1.refId}:${r}`;
+      manualBusy.add(key);
+      if (!duty.has(key)) duty.set(key, "lineRef1");
+    }
+    if (asg.lineRef2?.refId) {
+      const key = `${asg.lineRef2.refId}:${r}`;
+      manualBusy.add(key);
+      if (!duty.has(key)) duty.set(key, "lineRef2");
+    }
   }
 
   // Duty demand this day (available courts only) drives the proportional targets.
@@ -68,7 +79,10 @@ export function RefereeView({ tournament, dayIndex }: RefereeViewProps) {
   };
   const availCount = (id: string): number => {
     const a = availRounds(id);
-    return a === null ? rounds.length : a.size;
+    return rounds.reduce((count, rnd) => {
+      const available = a === null ? true : a.has(rnd.index);
+      return available && !manualBusy.has(`${id}:${rnd.index}`) ? count + 1 : count;
+    }, 0);
   };
 
   // Participating refs = those with an availability entry for the day (present !== undefined).
@@ -105,12 +119,16 @@ export function RefereeView({ tournament, dayIndex }: RefereeViewProps) {
   const glyph: Record<Duty, string> = {
     head: t("refereeView.abbr.head"),
     assistant: t("refereeView.abbr.assistant"),
+    lineRef1: t("refereeView.abbr.lineRef1"),
+    lineRef2: t("refereeView.abbr.lineRef2"),
     sit: t("refereeView.abbr.sit"),
     unavailable: "",
   };
   const stateLabel: Record<Duty, string> = {
     head: t("common.role.head"),
     assistant: t("common.role.assistant"),
+    lineRef1: t("common.role.lineRef1"),
+    lineRef2: t("common.role.lineRef2"),
     sit: t("refereeView.resting"),
     unavailable: t("refereeView.unavailable"),
   };
@@ -146,7 +164,11 @@ export function RefereeView({ tournament, dayIndex }: RefereeViewProps) {
                 <div
                   key={i}
                   className={`${styles.cell} ${styles[d]}`}
-                  style={d === "head" || d === "assistant" ? { background: r.color } : undefined}
+                  style={
+                    d === "head" || d === "assistant" || d === "lineRef1" || d === "lineRef2"
+                      ? { background: r.color }
+                      : undefined
+                  }
                   title={`${stateLabel[d]} — ${t("refereeView.round", { round: i + 1 })}`}
                 >
                   {glyph[d]}

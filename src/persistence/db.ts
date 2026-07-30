@@ -9,6 +9,7 @@
 import { openDB } from "idb";
 import type { DBSchema, IDBPDatabase } from "idb";
 import type { Referee, Tournament } from "../model/tournament.ts";
+import { normalizeTournament } from "../model/normalize.ts";
 import type { DirectoryRecord } from "./directorySync.ts";
 
 export type TournamentStatus = "active" | "archived";
@@ -71,7 +72,10 @@ export async function saveTournament(rec: {
 }
 
 export async function loadTournament(id: string): Promise<StoredTournament | undefined> {
-  return (await db()).get("tournaments", id);
+  const rec = await (await db()).get("tournaments", id);
+  if (!rec) return undefined;
+  rec.tournament = normalizeTournament(structuredClone(rec.tournament));
+  return rec;
 }
 
 export async function listTournaments(): Promise<TournamentMeta[]> {

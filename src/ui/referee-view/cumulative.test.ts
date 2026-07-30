@@ -8,7 +8,13 @@ import type { Tournament, Day } from "../../model/tournament.ts";
 // 4 refs, all available both days (2 rounds each). r0 heads three times across the two days —
 // the cross-day pile-up a single-day view would hide.
 function twoDay(): Tournament {
-  const mk = (id: string, gender: "W" | "M") => ({ id, courtId: "c0", gender, requiresAssistant: true });
+  const mk = (id: string, gender: "W" | "M") => ({
+    id,
+    courtId: "c0",
+    gender,
+    requiresAssistant: true,
+    requiresLineJudges: false,
+  });
   const day0: Day = {
     index: 0,
     availableCourtIds: ["c0"],
@@ -18,8 +24,20 @@ function twoDay(): Tournament {
       { index: 1, matches: [mk("mB", "M")] },
     ],
     assignments: [
-      { matchId: "mA", head: { refId: "r0", pinned: false }, assistant: { refId: "r1", pinned: false } },
-      { matchId: "mB", head: { refId: "r0", pinned: false }, assistant: { refId: "r2", pinned: false } },
+      {
+        matchId: "mA",
+        head: { refId: "r0", pinned: false },
+        assistant: { refId: "r1", pinned: false },
+        lineRef1: null,
+        lineRef2: null,
+      },
+      {
+        matchId: "mB",
+        head: { refId: "r0", pinned: false },
+        assistant: { refId: "r2", pinned: false },
+        lineRef1: null,
+        lineRef2: null,
+      },
     ],
   };
   const day1: Day = {
@@ -31,8 +49,20 @@ function twoDay(): Tournament {
       { index: 1, matches: [mk("mD", "M")] },
     ],
     assignments: [
-      { matchId: "mC", head: { refId: "r0", pinned: false }, assistant: { refId: "r3", pinned: false } },
-      { matchId: "mD", head: { refId: "r1", pinned: false }, assistant: { refId: "r2", pinned: false } },
+      {
+        matchId: "mC",
+        head: { refId: "r0", pinned: false },
+        assistant: { refId: "r3", pinned: false },
+        lineRef1: null,
+        lineRef2: null,
+      },
+      {
+        matchId: "mD",
+        head: { refId: "r1", pinned: false },
+        assistant: { refId: "r2", pinned: false },
+        lineRef1: null,
+        lineRef2: null,
+      },
     ],
   };
   return {

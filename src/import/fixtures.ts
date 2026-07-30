@@ -224,6 +224,7 @@ function buildTournament(rows: Row[]): Tournament {
         courtId: courtId.get(r.courtName)!,
         gender: r.gender,
         requiresAssistant: true,
+        requiresLineJudges: false,
         startTime: r.startTime,
       };
       if (r.matchNo) m.matchNo = r.matchNo;
@@ -248,13 +249,23 @@ export function parseImport(input: ImportInput): ImportResult {
 const courtNameOf = (courts: Tournament["courts"], id: string): string =>
   courts.find((c) => c.id === id)?.name ?? "";
 
-function carryAssignment(a: Assignment, matchId: string, needA: boolean): Assignment {
+function carryAssignment(a: Assignment, matchId: string, needA: boolean, needL: boolean): Assignment {
   return {
     matchId,
     head: { refId: a.head.refId, pinned: a.head.pinned },
     assistant: needA
       ? a.assistant
         ? { refId: a.assistant.refId, pinned: a.assistant.pinned }
+        : { refId: null, pinned: false }
+      : null,
+    lineRef1: needL
+      ? a.lineRef1
+        ? { refId: a.lineRef1.refId, pinned: a.lineRef1.pinned }
+        : { refId: null, pinned: false }
+      : null,
+    lineRef2: needL
+      ? a.lineRef2
+        ? { refId: a.lineRef2.refId, pinned: a.lineRef2.pinned }
         : { refId: null, pinned: false }
       : null,
   };
@@ -302,7 +313,15 @@ export function mergeImport(existing: Tournament, input: ImportInput | ImportSou
   for (const day of inc.days) for (const r of day.rounds) for (const m of r.matches) m.courtId = remap.get(m.courtId)!;
 
   // 2. Index existing IMPORTED matches by merge key (manual matches excluded -> never reconciled).
-  interface ExRec { id: string; dayIndex: number; roundIndex: number; court: string; assignment: Assignment | null; label: string; }
+  interface ExRec {
+    id: string;
+    dayIndex: number;
+    roundIndex: number;
+    court: string;
+    assignment: Assignment | null;
+    label: string;
+    requiresLineJudges: boolean;
+  }
   const exByKey = new Map<string, ExRec>();
   existing.days.forEach((day, di) => {
     for (const round of day.rounds)
@@ -313,6 +332,7 @@ export function mergeImport(existing: Tournament, input: ImportInput | ImportSou
           id: m.id, dayIndex: di, roundIndex: round.index, court,
           assignment: day.assignments.find((a) => a.matchId === m.id) ?? null,
           label: m.matchNo ?? m.id,
+          requiresLineJudges: m.requiresLineJudges,
         });
       }
   });
@@ -329,7 +349,11 @@ export function mergeImport(existing: Tournament, input: ImportInput | ImportSou
         const ex = exByKey.get(key);
         if (!ex) { added.push(m.id); continue; }
         seen.add(key);
-        if (ex.assignment) day.assignments.push(carryAssignment(ex.assignment, m.id, m.requiresAssistant));
+        m.requiresLineJudges = ex.requiresLineJudges;
+        if (ex.assignment)
+          day.assignments.push(
+            carryAssignment(ex.assignment, m.id, m.requiresAssistant, m.requiresLineJudges),
+          );
         if (ex.dayIndex !== di || ex.roundIndex !== round.index || ex.court !== court) moved.push(m.id);
       }
   });

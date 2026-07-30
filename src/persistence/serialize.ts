@@ -8,7 +8,7 @@ import { migrate, SCHEMA_VERSION } from "./migrate.ts";
 
 export const APP_VERSION = "0.1.0";
 
-// The JSON export/IndexedDB envelope. schemaVersion is a plain number (not the v1 literal) because
+// The JSON export envelope. schemaVersion is a plain number (not the vN literal) because
 // migrate must read envelopes of any version, including ones newer than this app.
 export interface Envelope {
   schemaVersion: number;

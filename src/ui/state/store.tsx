@@ -10,10 +10,12 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Assignment, Court, Day, Match, Referee, Tournament } from "../../model/tournament.ts";
+import type { AssignmentSlotKind } from "../../model/assignments.ts";
+import { getAssignmentSlot } from "../../model/assignments.ts";
+import { normalizeTournament } from "../../model/normalize.ts";
 import { newCourtId } from "../../model/tournament.ts";
 import type { ImportSource, MergeResult } from "../../import/fixtures.ts";
 import { mergeImport } from "../../import/fixtures.ts";
-import type { SlotKind } from "../grid/Grid.tsx";
 import type { Sol } from "../../domain/types.ts";
 import { applySol, type RefIndexMap } from "../../model/adapter.ts";
 import type { TournamentStatus } from "../../persistence/db.ts";
@@ -55,8 +57,9 @@ export interface Store {
 
   // Grid callbacks — mirror the adapter's pins <-> Slot.pinned model. Picking a referee pins the slot
   // (ui-spec: an override is a lock the generator respects); clearing it unpins.
-  onPin(matchId: string, slot: SlotKind, pinned: boolean): void;
-  onOverride(matchId: string, slot: SlotKind, refId: string | null): void;
+  onPin(matchId: string, slot: AssignmentSlotKind, pinned: boolean): void;
+  onOverride(matchId: string, slot: AssignmentSlotKind, refId: string | null): void;
+  toggleLineJudges(matchId: string, enabled: boolean): void;
 
   // Commit a solved Sol back into a day (Task 9 solve controller). The single atomic swap point:
   // clone the tournament, write the solution onto the target day, publish + autosave.
@@ -86,6 +89,8 @@ function ensureAssignment(day: Day, match: Match): Assignment {
       matchId: match.id,
       head: { refId: null, pinned: false },
       assistant: match.requiresAssistant ? { refId: null, pinned: false } : null,
+      lineRef1: match.requiresLineJudges ? { refId: null, pinned: false } : null,
+      lineRef2: match.requiresLineJudges ? { refId: null, pinned: false } : null,
     };
     day.assignments.push(a);
   }
@@ -118,7 +123,7 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
   const readOnly = initial.readOnly ?? false;
   const [name, setStoreName] = useState(initial.name);
   const [tournament, setTournament] = useState<Tournament>(() => {
-    const t = structuredClone(initial.tournament);
+    const t = normalizeTournament(structuredClone(initial.tournament));
     ensureAvailability(t);
     return t;
   });
@@ -229,6 +234,8 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
           for (const a of day.assignments) {
             if (a.head.refId === id) a.head = { refId: null, pinned: false };
             if (a.assistant?.refId === id) a.assistant = { refId: null, pinned: false };
+            if (a.lineRef1?.refId === id) a.lineRef1 = { refId: null, pinned: false };
+            if (a.lineRef2?.refId === id) a.lineRef2 = { refId: null, pinned: false };
           }
         }
       });
@@ -278,13 +285,14 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
     importMatches(inputs) {
       const result = mergeImport(tournament, inputs);
       if (readOnly) return result;
+      normalizeTournament(result.tournament);
       ensureAvailability(result.tournament);
       setTournament(result.tournament);
       return result;
     },
     replaceTournament(t) {
       if (readOnly) return;
-      const next = structuredClone(t);
+      const next = normalizeTournament(structuredClone(t));
       ensureAvailability(next);
       setTournament(next);
     },
@@ -296,7 +304,7 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
         if (!day) return;
         const match = findMatch(day, matchId);
         if (!match) return;
-        const slot = kind === "head" ? ensureAssignment(day, match).head : ensureAssignment(day, match).assistant;
+        const slot = getAssignmentSlot(ensureAssignment(day, match), kind);
         if (slot) slot.pinned = pinned;
       });
     },
@@ -307,10 +315,30 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
         if (!day) return;
         const match = findMatch(day, matchId);
         if (!match) return;
-        const slot = kind === "head" ? ensureAssignment(day, match).head : ensureAssignment(day, match).assistant;
+        const slot = getAssignmentSlot(ensureAssignment(day, match), kind);
         if (!slot) return;
         slot.refId = refId;
         slot.pinned = refId !== null;
+      });
+    },
+    toggleLineJudges(matchId, enabled) {
+      const di = dayIndex;
+      mutate((t) => {
+        const day = t.days[di];
+        if (!day) return;
+        const match = findMatch(day, matchId);
+        if (!match) return;
+        match.requiresLineJudges = enabled;
+        const existing = day.assignments.find((a) => a.matchId === match.id);
+        if (!enabled) {
+          if (!existing) return;
+          existing.lineRef1 = null;
+          existing.lineRef2 = null;
+          return;
+        }
+        const assignment = existing ?? ensureAssignment(day, match);
+        if (!assignment.lineRef1) assignment.lineRef1 = { refId: null, pinned: false };
+        if (!assignment.lineRef2) assignment.lineRef2 = { refId: null, pinned: false };
       });
     },
 

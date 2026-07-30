@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toProblem, type RefIndexMap } from "../../model/adapter.ts";
 import { carryoverFor } from "../../model/carryover.ts";
 import { feasibility } from "../../domain/validate.ts";
+import { canAssign } from "../../domain/query.ts";
 import type { Problem } from "../../domain/types.ts";
 import type { Day } from "../../model/tournament.ts";
 import type { CancelReq, DoneMsg, OutMsg, SolveReq } from "../../solver/protocol.ts";
@@ -61,10 +62,10 @@ const BUDGET_MS = 2000;
 function roundBlockers(problem: Problem, day: Day): PrecheckFailure[] {
   const out: PrecheckFailure[] = [];
   for (let rd = 0; rd < problem.R; rd++) {
-    let demand = 0;
+    let demand = problem.extraDutyDemandByRound?.[rd] ?? 0;
     for (const m of problem.roundMatches[rd]) demand += problem.matches[m].needA ? 2 : 1;
     let available = 0;
-    for (let r = 0; r < problem.N; r++) if (problem.avail[r][rd]) available++;
+    for (let r = 0; r < problem.N; r++) if (canAssign(problem, r, rd)) available++;
     if (demand > available) {
       const round = day.rounds.find((x) => x.index === rd);
       out.push({ time: round?.startTime, round: rd + 1, demand, available });
@@ -110,7 +111,7 @@ export function useSolveController(): SolveController {
       const day = tournament.days[dayIndex];
       if (!day) return;
 
-      const { problem, sol, map } = toProblem(tournament, dayIndex);
+      const { problem, sol, map } = toProblem(tournament, dayIndex, { purpose: "solve" });
 
       // Synchronous precheck on the main thread — a round short of refs never reaches the worker.
       if (!feasibility(problem).ok) {

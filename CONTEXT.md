@@ -5,7 +5,7 @@ Assigns referees to volleyball tournament matches across multiple days, balancin
 ## Language
 
 **Duty**:
-A single referee assignment to one match, as either Head or Assistant. A match has one Head duty and, when it requires an assistant, one Assistant duty. Load fairness is measured in duties, counted separately for Head and Assistant.
+A single referee assignment to one match, as Head, Assistant, or an optional line judge. A match always has one Head duty, may have one Assistant duty, and may also carry a LineRef-1 / LineRef-2 pair. Load fairness is still measured separately for Head and Assistant; line judges are scheduled manually but still occupy the referee for conflict checking.
 _Avoid_: match (a match is the game; a duty is one ref's role in it), assignment (the persisted record; a duty is the conceptual unit)
 
 **Carryover**:
@@ -14,3 +14,6 @@ _Avoid_: history, running total
 
 **Head** / **Assistant**:
 The two referee roles on a match. Head is always required; Assistant only when the match requires one. Balanced independently.
+
+**LineRef-1** / **LineRef-2**:
+Optional per-match line judge roles. They are toggled manually in the grid, always appear as a pair, and follow the same no-double-booking rule as Head and Assistant slots.

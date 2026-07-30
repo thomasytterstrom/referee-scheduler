@@ -4,13 +4,14 @@ Web app for assigning referees to volleyball tournament matches. Replaces a lega
 
 ## What it does
 
-Given a tournament's referee roster, courts, and match schedule, the app automatically assigns Head and Assistant referees per match while respecting hard constraints (availability, no double-booking) and optimizing soft constraints (rest between duties, load balance, gender balance, pair variety).
+Given a tournament's referee roster, courts, and match schedule, the app automatically assigns Head and Assistant referees per match while respecting hard constraints (availability, no double-booking) and optimizing soft constraints (rest between duties, load balance, gender balance, pair variety). Matches can also opt into manual **LineRef-1** and **LineRef-2** assignments.
 
 Key features:
 
 - **Solver** — greedy seed + simulated annealing. Hard constraints satisfied by construction; soft constraints weighted and scored.
 - **Day-by-day workflow** — each day's carryover stats (duty counts, pair history) automatically feed into subsequent days.
 - **Interactive grid** — round × court grid with click/drag assignment, manual pinning, and per-referee detail view.
+- **Optional line judges** — toggle LineRef-1 / LineRef-2 per match in the grid and assign them from the referee roster.
 - **Generate & Reshuffle** — one-click solve with seed control for reproducible results.
 - **Warnings panel** — highlights violated soft constraints in real time.
 - **Print views** — wall grid, per-referee duty slips, per-court call sheets.

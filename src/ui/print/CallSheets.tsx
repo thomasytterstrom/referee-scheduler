@@ -36,9 +36,12 @@ export function CallSheets({ tournament, dayIndex, generatedAt, tournamentName }
               match,
               head: slotRef(refs, a?.head.refId ?? null),
               asst: slotRef(refs, a?.assistant?.refId ?? null),
+              lineRef1: slotRef(refs, a?.lineRef1?.refId ?? null),
+              lineRef2: slotRef(refs, a?.lineRef2?.refId ?? null),
             },
           ];
         });
+        const showLineJudges = entries.some(({ match }) => match.requiresLineJudges);
         return (
           <section className="call-court" key={court.id}>
             <DocHeader
@@ -55,10 +58,12 @@ export function CallSheets({ tournament, dayIndex, generatedAt, tournamentName }
                   <th>{t("print.col.class")}</th>
                   <th>{t("print.col.head")}</th>
                   <th>{t("print.col.assistant")}</th>
+                   {showLineJudges && <th>{t("print.col.lineRef1")}</th>}
+                   {showLineJudges && <th>{t("print.col.lineRef2")}</th>}
                 </tr>
               </thead>
               <tbody>
-                {entries.map(({ round, match, head, asst }) => (
+                {entries.map(({ round, match, head, asst, lineRef1, lineRef2 }) => (
                   <tr key={match.id}>
                     <td className="cs-time">
                       {round.startTime ?? t("print.roundLabel", { round: round.index + 1 })}
@@ -77,6 +82,24 @@ export function CallSheets({ tournament, dayIndex, generatedAt, tournamentName }
                         <span className="print-none">—</span>
                       )}
                     </td>
+                    {showLineJudges && (
+                      <td>
+                        {match.requiresLineJudges ? (
+                          <RefLabel ref={lineRef1} colorMap={colorMap} />
+                        ) : (
+                          <span className="print-none">—</span>
+                        )}
+                      </td>
+                    )}
+                    {showLineJudges && (
+                      <td>
+                        {match.requiresLineJudges ? (
+                          <RefLabel ref={lineRef2} colorMap={colorMap} />
+                        ) : (
+                          <span className="print-none">—</span>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

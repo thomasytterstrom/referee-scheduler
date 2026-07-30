@@ -14,12 +14,30 @@ function twoDayFixture(): Tournament {
     availableCourtIds: ["c0"],
     availability: { r0: null, r1: null, r2: null }, // r3 not available day 0
     rounds: [
-      { index: 0, matches: [{ id: "mA", courtId: "c0", gender: "W", requiresAssistant: true }] },
-      { index: 1, matches: [{ id: "mB", courtId: "c0", gender: "M", requiresAssistant: true }] },
+      {
+        index: 0,
+        matches: [{ id: "mA", courtId: "c0", gender: "W", requiresAssistant: true, requiresLineJudges: false }],
+      },
+      {
+        index: 1,
+        matches: [{ id: "mB", courtId: "c0", gender: "M", requiresAssistant: true, requiresLineJudges: false }],
+      },
     ],
     assignments: [
-      { matchId: "mA", head: { refId: "r0", pinned: false }, assistant: { refId: "r1", pinned: false } },
-      { matchId: "mB", head: { refId: "r1", pinned: false }, assistant: { refId: "r2", pinned: false } },
+      {
+        matchId: "mA",
+        head: { refId: "r0", pinned: false },
+        assistant: { refId: "r1", pinned: false },
+        lineRef1: null,
+        lineRef2: null,
+      },
+      {
+        matchId: "mB",
+        head: { refId: "r1", pinned: false },
+        assistant: { refId: "r2", pinned: false },
+        lineRef1: null,
+        lineRef2: null,
+      },
     ],
   };
   const day1: Day = {

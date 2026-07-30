@@ -33,17 +33,25 @@ describe("Tournament graph shape (compile + invariants 4/8)", () => {
         {
           index: 0,
           matches: [
-            { id: "mHeadOnly", courtId: "c0", gender: "M", requiresAssistant: false },
-            { id: "mPair", courtId: "c0", gender: "W", requiresAssistant: true },
+            { id: "mHeadOnly", courtId: "c0", gender: "M", requiresAssistant: false, requiresLineJudges: false },
+            { id: "mPair", courtId: "c0", gender: "W", requiresAssistant: true, requiresLineJudges: false },
           ],
         },
       ],
       assignments: [
-        { matchId: "mHeadOnly", head: { refId: null, pinned: false }, assistant: null },
+        {
+          matchId: "mHeadOnly",
+          head: { refId: null, pinned: false },
+          assistant: null,
+          lineRef1: null,
+          lineRef2: null,
+        },
         {
           matchId: "mPair",
           head: { refId: "r0", pinned: true },
           assistant: { refId: "r1", pinned: false },
+          lineRef1: null,
+          lineRef2: null,
         },
       ],
     };

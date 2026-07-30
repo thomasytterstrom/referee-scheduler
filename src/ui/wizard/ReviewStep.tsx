@@ -35,6 +35,7 @@ export function ReviewStep({
             dayIndex={store.dayIndex}
             onPin={store.onPin}
             onOverride={store.onOverride}
+            onToggleLineJudges={store.toggleLineJudges}
             disabled={readOnly}
           />
           <ReviewDrawer

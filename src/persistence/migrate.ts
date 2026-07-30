@@ -1,16 +1,23 @@
 // Version-policy seam (persistence-spec §3.2). Given a raw (JSON-parsed) envelope, dispatch on
 // schemaVersion: newer than this app -> refuse; older-known -> run vN->vN+1 upgraders in sequence;
-// equal -> pass through. A malformed/missing envelope throws — never half-load. MVP ships only v1, so
-// UPGRADERS is empty today, but the dispatch table exists so old backups never become unreadable.
+// equal -> pass through. A malformed/missing envelope throws — never half-load. The dispatch table keeps
+// older backups readable as the tournament graph evolves.
 
 import type { Envelope } from "./serialize.ts";
 import type { Tournament } from "../model/tournament.ts";
+import { normalizeTournament } from "../model/normalize.ts";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 // vN -> vN+1, keyed by source version. Each entry rewrites an envelope up one schema step.
-// e.g. 1: (e) => ({ ...e, schemaVersion: 2, tournament: upgradeV1toV2(e.tournament) })
-const UPGRADERS: Record<number, (e: Envelope) => Envelope> = {};
+// e.g. 2: (e) => ({ ...e, schemaVersion: 3, tournament: upgradeV2toV3(e.tournament) })
+const UPGRADERS: Record<number, (e: Envelope) => Envelope> = {
+  1: (e) => ({
+    ...e,
+    schemaVersion: 2,
+    tournament: structuredClone(e.tournament),
+  }),
+};
 
 export function migrate(obj: unknown): Tournament {
   let env = asEnvelope(obj);
@@ -23,7 +30,7 @@ export function migrate(obj: unknown): Tournament {
     if (!up) throw new Error(`No migration path from schema ${env.schemaVersion}.`);
     env = up(env);
   }
-  return env.tournament;
+  return normalizeTournament(env.tournament);
 }
 
 function asEnvelope(obj: unknown): Envelope {

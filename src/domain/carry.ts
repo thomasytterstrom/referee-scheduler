@@ -2,8 +2,8 @@
 // Carryover is derived live from finalized days' assignments (domain-model.md: assignments are
 // the single source of truth). This accumulates one finalized day into an existing Carry.
 
-import type { Problem, Sol, Carry } from "./types.ts";
-import { emptyCarry } from "./types.ts";
+import { canAssign } from "./query.ts";
+import { emptyCarry, type Problem, type Sol, type Carry } from "./types.ts";
 
 export function accumulate(base: Carry, p: Problem, s: Sol): Carry {
   const N = base.N;
@@ -11,7 +11,7 @@ export function accumulate(base: Carry, p: Problem, s: Sol): Carry {
 
   for (let r = 0; r < N; r++) {
     let av = 0;
-    for (let rd = 0; rd < p.R; rd++) av += p.avail[r][rd];
+    for (let rd = 0; rd < p.R; rd++) if (canAssign(p, r, rd)) av++;
     c.avail[r] += av;
   }
 

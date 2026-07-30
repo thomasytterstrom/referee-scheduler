@@ -88,6 +88,19 @@ describe("solve (greedy seed → simulated annealing)", () => {
     expect(res.sol.head[0]).toBe(pinnedRef);
     expect(validate(p, res.sol)).toEqual([]);
   });
+
+  test("reserved manual duties are treated as unavailable while solving", () => {
+    const p = genProblem(4, 1, 1, 17, 0);
+    p.manualBusy = [
+      new Uint8Array([1]),
+      new Uint8Array([0]),
+      new Uint8Array([0]),
+      new Uint8Array([0]),
+    ];
+    const res = solve(p, emptyCarry(4), { budgetMs: 40, seed: 17 });
+    expect(res.sol.head[0]).not.toBe(0);
+    expect(validate(p, res.sol)).toEqual([]);
+  });
 });
 
 describe("solve — Web Worker hooks (progress / cancel / reason / pin seed)", () => {

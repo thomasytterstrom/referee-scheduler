@@ -7,6 +7,7 @@
 
 import type { Problem, Sol, Carry } from "./types.ts";
 import { emptySol, cloneSol } from "./types.ts";
+import { canAssign } from "./query.ts";
 import { scoreDay } from "./score.ts";
 import { makeRng, randInt, type Rng } from "./rng.ts";
 
@@ -80,7 +81,7 @@ function leastLoaded(p: Problem, rng: Rng, load: Float64Array, used: Set<number>
   let bestLoad = Infinity;
   let ties = 0;
   for (let r = 0; r < p.N; r++) {
-    if (r === ban || used.has(r) || !p.avail[r][rd]) continue;
+    if (r === ban || used.has(r) || !canAssign(p, r, rd)) continue;
     const l = load[r];
     if (l < bestLoad) {
       bestLoad = l;
@@ -256,7 +257,7 @@ function reassign(p: Problem, s: Sol, rng: Rng): Undo | null {
   // pick a candidate
   const cand: number[] = [];
   for (let r = 0; r < p.N; r++) {
-    if (!p.avail[r][rd]) continue;
+    if (!canAssign(p, r, rd)) continue;
     if (r === partner) continue;
     if (usedInRound(p, s, rd, r, m, asst)) continue;
     cand.push(r);
@@ -335,7 +336,7 @@ function swapCrossRound(p: Problem, s: Sol, rng: Rng): Undo | null {
   const r2 = a2 ? s.asst[m2] : s.head[m2];
   if (r1 < 0 || r2 < 0 || r1 === r2) return null;
   // Availability in the destination rounds.
-  if (!p.avail[r1][rd2] || !p.avail[r2][rd1]) return null;
+  if (!canAssign(p, r1, rd2) || !canAssign(p, r2, rd1)) return null;
   // No double-book in the destination rounds (excluding the slot each leaves).
   if (usedInRound(p, s, rd2, r1, m2, a2)) return null;
   if (usedInRound(p, s, rd1, r2, m1, a1)) return null;

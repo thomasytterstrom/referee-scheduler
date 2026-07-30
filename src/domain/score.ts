@@ -3,7 +3,8 @@
 // courts / synchronized rounds with availability-proportional targets and cross-day carryover.
 // Single source of truth for schedule quality — SA minimizes total.
 
-import type { Problem, Sol, Carry } from "./types.ts";
+import { canAssign, isManualBusy } from "./query.ts";
+import { DUTY_LINE_REF, type Problem, type Sol, type Carry } from "./types.ts";
 
 export const W = {
   REST: 5000,
@@ -30,6 +31,12 @@ export function scoreDay(p: Problem, s: Sol, carry: Carry): Score {
   const N = p.N;
   const R = p.R;
   const duty = new Int8Array(N * R); // 0 none, 1 head, 2 asst
+
+  for (let r = 0; r < N; r++) {
+    for (let rd = 0; rd < R; rd++) {
+      if (isManualBusy(p, r, rd)) duty[r * R + rd] = DUTY_LINE_REF;
+    }
+  }
 
   const dayH = new Float64Array(N);
   const dayA = new Float64Array(N);
@@ -76,8 +83,7 @@ export function scoreDay(p: Problem, s: Sol, carry: Carry): Score {
   let Neff = 0;
   for (let r = 0; r < N; r++) {
     let c = 0;
-    const av = p.avail[r];
-    for (let rd = 0; rd < R; rd++) c += av[rd];
+    for (let rd = 0; rd < R; rd++) if (canAssign(p, r, rd)) c++;
     availCum[r] = carry.avail[r] + c;
     sumAvailCum += availCum[r];
     if (availCum[r] > 0) Neff++;
@@ -128,7 +134,6 @@ export function scoreDay(p: Problem, s: Sol, carry: Carry): Score {
   let sit = 0;
   let ha = 0;
   for (let r = 0; r < N; r++) {
-    const av = p.avail[r];
     let actStreak = 0;
     let sitStreak = 0;
     for (let rd = 0; rd < R; rd++) {
@@ -140,7 +145,7 @@ export function scoreDay(p: Problem, s: Sol, carry: Carry): Score {
       } else {
         if (actStreak > 2) rest += (actStreak - 2) ** 2;
         actStreak = 0;
-        if (av[rd]) {
+        if (canAssign(p, r, rd)) {
           sitStreak++;
         } else {
           if (sitStreak > 3) sit += (sitStreak - 3) ** 2;

@@ -15,7 +15,12 @@
     "day": "Day {day}",
     "round": "round {round}",
     "gender": { "w": "W", "m": "M" },
-    "role": { "head": "Head", "assistant": "Assistant" }
+    "role": {
+      "head": "Head",
+      "assistant": "Assistant",
+      "lineRef1": "LineRef-1",
+      "lineRef2": "LineRef-2"
+    }
   },
   "wizard": {
     "step": {
@@ -106,7 +111,7 @@
     "nameLabel": "Tournament name"
   },
   "grid": {
-    "toggle": { "overview": "Overview", "grid": "Grid" },
+    "toggle": { "overview": "Overview", "grid": "Grid", "lineJudges": "Line refs", "lineJudgesConfirmDisable": "Remove assigned line judges?" },
     "header": { "round": "Round", "court": "Court" },
     "matchLabel": "Match {match}",
     "noAssistant": "—",
@@ -116,7 +121,11 @@
     "pinned": "Pinned",
     "override": "Choose referee",
     "noReferee": "—",
-    "roundShort": "R{round}"
+    "roundShort": "R{round}",
+    "issue": {
+      "doubleBooked": "Conflict: already assigned this round",
+      "unavailable": "Conflict: referee unavailable this round"
+    }
   },
   "warnings": {
     "header": {
@@ -179,7 +188,9 @@
     "roundLabel": "R{round}",
     "roleShort": {
       "head": "H",
-      "assistant": "A"
+      "assistant": "A",
+      "lineRef1": "L1",
+      "lineRef2": "L2"
     },
     "col": {
       "round": "Round",
@@ -189,13 +200,15 @@
       "class": "Class",
       "role": "Role",
       "head": "Head",
-      "assistant": "Assistant"
+      "assistant": "Assistant",
+      "lineRef1": "LineRef-1",
+      "lineRef2": "LineRef-2"
     }
   },
   "refereeView": {
     "heading": "Referees",
     "round": "R{round}",
-    "abbr": { "head": "H", "assistant": "A", "sit": "·" },
+    "abbr": { "head": "H", "assistant": "A", "lineRef1": "L1", "lineRef2": "L2", "sit": "·" },
     "resting": "Resting",
     "unavailable": "Unavailable",
     "load": "{count} / {target}",

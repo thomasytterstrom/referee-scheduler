@@ -52,6 +52,8 @@ export function WallGrid({ tournament, dayIndex, generatedAt, tournamentName }: 
                 const a = assignments.get(match.id);
                 const head = slotRef(refs, a?.head.refId ?? null);
                 const asst = slotRef(refs, a?.assistant?.refId ?? null);
+                const lineRef1 = slotRef(refs, a?.lineRef1?.refId ?? null);
+                const lineRef2 = slotRef(refs, a?.lineRef2?.refId ?? null);
                 return (
                   <td key={court.id}>
                     <div className="wg-top">
@@ -67,6 +69,18 @@ export function WallGrid({ tournament, dayIndex, generatedAt, tournamentName }: 
                         <span className="wg-k">{t("print.roleShort.assistant")}</span>
                         <RefLabel ref={asst} colorMap={colorMap} />
                       </div>
+                    )}
+                    {match.requiresLineJudges && (
+                      <>
+                        <div className="wg-role">
+                          <span className="wg-k">{t("print.roleShort.lineRef1")}</span>
+                          <RefLabel ref={lineRef1} colorMap={colorMap} />
+                        </div>
+                        <div className="wg-role">
+                          <span className="wg-k">{t("print.roleShort.lineRef2")}</span>
+                          <RefLabel ref={lineRef2} colorMap={colorMap} />
+                        </div>
+                      </>
                     )}
                   </td>
                 );

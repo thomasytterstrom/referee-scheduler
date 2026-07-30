@@ -104,6 +104,8 @@ describe("mergeImport — re-import reconciliation (§1.4)", () => {
       matchId: "match-fed-32721757", // Saturday 09:00 Plan CC
       head: { refId: "ref-x", pinned: true },
       assistant: { refId: null, pinned: false },
+      lineRef1: null,
+      lineRef2: null,
     });
     return t;
   }
@@ -127,6 +129,28 @@ describe("mergeImport — re-import reconciliation (§1.4)", () => {
     expect(asg?.head.refId).toBe("ref-x");
   });
 
+  test("preserves line-judge toggle + assignments on an unchanged match", () => {
+    const base = parseImport(SAMPLE).tournament;
+    base.referees.push({ id: "ref-a", name: "Anna" }, { id: "ref-b", name: "Bea" });
+    const match = base.days[0].rounds[0].matches.find((m) => m.id === "match-fed-32721757");
+    if (!match) throw new Error("expected sample match");
+    match.requiresLineJudges = true;
+    base.days[0].assignments.push({
+      matchId: match.id,
+      head: { refId: null, pinned: false },
+      assistant: { refId: null, pinned: false },
+      lineRef1: { refId: "ref-a", pinned: false },
+      lineRef2: { refId: "ref-b", pinned: true },
+    });
+
+    const merged = mergeImport(base, SAMPLE);
+    const mergedMatch = merged.tournament.days[0].rounds[0].matches.find((m) => m.id === match.id);
+    const asg = merged.tournament.days[0].assignments.find((a) => a.matchId === match.id);
+    expect(mergedMatch?.requiresLineJudges).toBe(true);
+    expect(asg?.lineRef1?.refId).toBe("ref-a");
+    expect(asg?.lineRef2?.pinned).toBe(true);
+  });
+
   test("adds new matches and warns on vanished ones", () => {
     const withoutFinal = SAMPLE.split(/\r\n|\r|\n/).filter((l) => !l.includes("32721794")).join("\n");
 
@@ -143,10 +167,19 @@ describe("mergeImport — re-import reconciliation (§1.4)", () => {
     base.referees.push({ id: "ref-y", name: "Manual" });
     const manualId = "match-" + crypto.randomUUID(); // newMatchId() shape; not import-keyed
     base.days[0].rounds[0].matches.push({
-      id: manualId, courtId: base.courts[0].id, gender: "M", requiresAssistant: true, startTime: "09:00",
+      id: manualId,
+      courtId: base.courts[0].id,
+      gender: "M",
+      requiresAssistant: true,
+      requiresLineJudges: false,
+      startTime: "09:00",
     });
     base.days[0].assignments.push({
-      matchId: manualId, head: { refId: "ref-y", pinned: false }, assistant: { refId: null, pinned: false },
+      matchId: manualId,
+      head: { refId: "ref-y", pinned: false },
+      assistant: { refId: null, pinned: false },
+      lineRef1: null,
+      lineRef2: null,
     });
 
     const merged = mergeImport(base, SAMPLE);

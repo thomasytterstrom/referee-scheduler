@@ -17,6 +17,8 @@ export interface Problem {
   R: number; // rounds this day
   matches: Match[];
   avail: Uint8Array[]; // [ref] length R, 1 = available that round
+  manualBusy?: Uint8Array[]; // [ref] length R, 1 = occupied by a manual non-solver duty (line judge)
+  extraDutyDemandByRound?: Int32Array; // additional required duties outside Sol (e.g. line judges)
   roundMatches: number[][]; // round -> match indices (sparse: <= M per round)
 }
 
@@ -89,3 +91,7 @@ export function cloneSol(s: Sol): Sol {
     asstPin: s.asstPin.slice(),
   };
 }
+
+// Duty encoding for score/recompute Int8 arrays: 0=none, 1=head, 2=asst, 3=line-judge (manual, solver-excluded).
+export const DUTY_LINE_REF = 3;
+

@@ -7,11 +7,17 @@ import { scoreDay } from "./score.ts";
 import { emptyCarry, emptySol } from "./types.ts";
 import type { Problem, Match, Sol, Carry } from "./types.ts";
 
-function makeProblem(N: number, R: number, matches: Match[], avail?: Uint8Array[]): Problem {
+function makeProblem(
+  N: number,
+  R: number,
+  matches: Match[],
+  avail?: Uint8Array[],
+  manualBusy?: Uint8Array[],
+): Problem {
   const roundMatches: number[][] = Array.from({ length: R }, () => []);
   matches.forEach((m, i) => roundMatches[m.round].push(i));
   const av = avail ?? Array.from({ length: N }, () => new Uint8Array(R).fill(1));
-  return { N, R, matches, avail: av, roundMatches };
+  return { N, R, matches, avail: av, manualBusy, roundMatches };
 }
 
 function solFrom(count: number, heads: number[], assts?: number[]): Sol {
@@ -60,6 +66,14 @@ describe("scoreDay — consecutive sits (w=30, (streak-3)^2)", () => {
     const p = makeProblem(2, 5, [H(0), H(1), H(2), H(3), H(4)], av);
     const s = solFrom(5, [1, 1, 1, 1, 1]);
     expect(scoreDay(p, s, emptyCarry(2)).sit).toBe(0);
+  });
+
+  test("manual line-judge duties count as active rounds for rest/sit scoring", () => {
+    const busy = [new Uint8Array([1, 1, 1, 1]), new Uint8Array([0, 0, 0, 0])];
+    const p = makeProblem(2, 4, [], undefined, busy);
+    const sc = scoreDay(p, emptySol(0), emptyCarry(2));
+    expect(sc.rest).toBe(4); // ref0: four active manual duties -> (4-2)^2
+    expect(sc.sit).toBe(1); // ref1: four idle available rounds -> (4-3)^2
   });
 });
 

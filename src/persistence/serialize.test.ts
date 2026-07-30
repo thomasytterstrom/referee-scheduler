@@ -22,7 +22,14 @@ const sample: Tournament = {
           index: 0,
           startTime: "09:00",
           matches: [
-            { id: "m0", courtId: "c0", gender: "W", requiresAssistant: true, startTime: "09:00" },
+            {
+              id: "m0",
+              courtId: "c0",
+              gender: "W",
+              requiresAssistant: true,
+              requiresLineJudges: true,
+              startTime: "09:00",
+            },
           ],
         },
       ],
@@ -31,6 +38,8 @@ const sample: Tournament = {
           matchId: "m0",
           head: { refId: "r0", pinned: true },
           assistant: { refId: "r1", pinned: false },
+          lineRef1: { refId: "r0", pinned: false },
+          lineRef2: { refId: null, pinned: false },
         },
       ],
     },
@@ -38,9 +47,9 @@ const sample: Tournament = {
 };
 
 describe("serialize / deserialize envelope", () => {
-  test("serialize stamps a v1 envelope with ISO exportedAt + appVersion", () => {
+  test("serialize stamps the current envelope version with ISO exportedAt + appVersion", () => {
     const env = serialize(sample);
-    expect(env.schemaVersion).toBe(1);
+    expect(env.schemaVersion).toBe(2);
     expect(env.appVersion).toBe(APP_VERSION);
     expect(env.tournament).toBe(sample);
     expect(env.exportedAt).toBe(new Date(env.exportedAt).toISOString());
@@ -56,7 +65,7 @@ describe("serialize / deserialize envelope", () => {
     expect(() => deserialize(null)).toThrow();
     expect(() => deserialize("garbage")).toThrow();
     expect(() => deserialize({})).toThrow();
-    expect(() => deserialize({ schemaVersion: 1 })).toThrow(); // no tournament
-    expect(() => deserialize({ schemaVersion: 1, tournament: {} })).toThrow(); // no ref/court/day arrays
+    expect(() => deserialize({ schemaVersion: 2 })).toThrow(); // no tournament
+    expect(() => deserialize({ schemaVersion: 2, tournament: {} })).toThrow(); // no ref/court/day arrays
   });
 });

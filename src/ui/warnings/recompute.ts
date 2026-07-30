@@ -7,6 +7,7 @@
 // whether a constraint surfaces).
 
 import type { Tournament } from "../../model/tournament.ts";
+import { DUTY_LINE_REF } from "../../domain/types.ts";
 import { t } from "../../i18n/t.ts";
 
 export interface RestInstance {
@@ -103,6 +104,15 @@ export function computeDetail(tournament: Tournament, dayIndex: number): DayDeta
     }
     return d;
   };
+  const manualBusy = new Map<string, Uint8Array>();
+  const manualBusyOf = (id: string): Uint8Array => {
+    let d = manualBusy.get(id);
+    if (!d) {
+      d = new Uint8Array(R);
+      manualBusy.set(id, d);
+    }
+    return d;
+  };
   const stats = new Map<string, Stat>();
   const statOf = (id: string): Stat => {
     let st = stats.get(id);
@@ -123,6 +133,8 @@ export function computeDetail(tournament: Tournament, dayIndex: number): DayDeta
       if (!asg) continue;
       const h = asg.head.refId;
       const a = match.requiresAssistant ? (asg.assistant?.refId ?? null) : null;
+      const l1 = match.requiresLineJudges ? (asg.lineRef1?.refId ?? null) : null;
+      const l2 = match.requiresLineJudges ? (asg.lineRef2?.refId ?? null) : null;
       if (h) {
         dutyOf(h)[round.index] = 1;
         const st = statOf(h);
@@ -136,6 +148,14 @@ export function computeDetail(tournament: Tournament, dayIndex: number): DayDeta
         st.asst++;
         if (match.gender === "W") st.AW++;
         else st.AM++;
+      }
+      if (l1) {
+        manualBusyOf(l1)[round.index] = 1;
+        if (dutyOf(l1)[round.index] === 0) dutyOf(l1)[round.index] = DUTY_LINE_REF;
+      }
+      if (l2) {
+        manualBusyOf(l2)[round.index] = 1;
+        if (dutyOf(l2)[round.index] === 0) dutyOf(l2)[round.index] = DUTY_LINE_REF;
       }
       if (a && h) {
         const key = `${h}|${a}`;
@@ -151,7 +171,7 @@ export function computeDetail(tournament: Tournament, dayIndex: number): DayDeta
   for (const ref of refs) {
     let c = 0;
     for (let rd = 0; rd < R; rd++)
-      if (availSpec(ref.id, rd)) {
+      if (availSpec(ref.id, rd) && manualBusyOf(ref.id)[rd] === 0) {
         c++;
         availCount[rd]++;
       }
@@ -225,7 +245,7 @@ export function computeDetail(tournament: Tournament, dayIndex: number): DayDeta
     let sit = 0;
     let sitStart = 0;
     for (let rd = 0; rd < R; rd++) {
-      if (d[rd] > 0) {
+      if (d[rd] === 1 || d[rd] === 2) {
         if (sit > 3) sits.push({ ref: name, k: sit, t1: label(sitStart), t2: label(rd - 1) });
         sit = 0;
         if (act === 0) actStart = rd;
@@ -234,7 +254,7 @@ export function computeDetail(tournament: Tournament, dayIndex: number): DayDeta
         if (act > 2)
           rest.push({ ref: name, s: act, t1: label(actStart), t2: label(rd - 1), forced: forcedWindow(actStart, rd - 1) });
         act = 0;
-        if (availSpec(ref.id, rd)) {
+        if (d[rd] === 0 && availSpec(ref.id, rd)) {
           if (sit === 0) sitStart = rd;
           sit++;
         } else {

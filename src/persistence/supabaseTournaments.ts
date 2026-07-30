@@ -7,6 +7,7 @@
 import type { SchedulerSupabaseClient } from "./supabaseClient.ts";
 import type { TournamentStatus } from "./db.ts";
 import type { Tournament } from "../model/tournament.ts";
+import { normalizeTournament } from "../model/normalize.ts";
 
 export interface CloudTournamentMeta {
   id: string;
@@ -82,7 +83,7 @@ export async function loadCloudTournament(
     updatedAt: data.updated_at,
     ownerId: data.owner_id,
     isOwner: data.owner_id === userId,
-    tournament: data.data as Tournament,
+    tournament: normalizeTournament(data.data as Tournament),
   };
 }
 

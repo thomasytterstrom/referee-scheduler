@@ -43,6 +43,10 @@ export function DutySlips({ tournament, dayIndex, generatedAt, tournamentName }:
       };
       add(a.head.refId, t("common.role.head"));
       if (a.assistant) add(a.assistant.refId, t("common.role.assistant"));
+      if (match.requiresLineJudges) {
+        add(a.lineRef1?.refId ?? null, t("common.role.lineRef1"));
+        add(a.lineRef2?.refId ?? null, t("common.role.lineRef2"));
+      }
     }
   }
 

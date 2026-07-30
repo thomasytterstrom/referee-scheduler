@@ -24,6 +24,8 @@ export interface Assignment {
   matchId: string;
   head: Slot; // always present (invariant 4)
   assistant: Slot | null; // present iff match.requiresAssistant
+  lineRef1: Slot | null; // present iff match.requiresLineJudges
+  lineRef2: Slot | null; // present iff match.requiresLineJudges
 }
 
 export interface Match {
@@ -31,6 +33,7 @@ export interface Match {
   courtId: string; // the cell's court; day + round come from the owning Round
   gender: Gender; // no mixed
   requiresAssistant: boolean; // Head always required; Assistant only when true
+  requiresLineJudges: boolean; // Optional manual line-judge pair for this match
   startTime?: string; // display; import snaps it -> round index
   matchNo?: string; // external match number (Excel KampNr)
   homeTeam?: string;

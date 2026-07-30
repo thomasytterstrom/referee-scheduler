@@ -20,13 +20,13 @@ function mappingTournament(): Tournament {
       {
         index: 0,
         matches: [
-          { id: "m0", courtId: "c0", gender: "W", requiresAssistant: true },
-          { id: "m1", courtId: "c1", gender: "M", requiresAssistant: true }, // excluded court
+          { id: "m0", courtId: "c0", gender: "W", requiresAssistant: true, requiresLineJudges: false },
+          { id: "m1", courtId: "c1", gender: "M", requiresAssistant: true, requiresLineJudges: false }, // excluded court
         ],
       },
       {
         index: 1,
-        matches: [{ id: "m2", courtId: "c0", gender: "M", requiresAssistant: false }],
+        matches: [{ id: "m2", courtId: "c0", gender: "M", requiresAssistant: false, requiresLineJudges: false }],
       },
     ],
     assignments: [
@@ -34,6 +34,8 @@ function mappingTournament(): Tournament {
         matchId: "m0",
         head: { refId: "r0", pinned: true }, // pinned head
         assistant: { refId: "r2", pinned: false },
+        lineRef1: null,
+        lineRef2: null,
       },
       // m2 left unsolved (no assignment) -> head slot empty in the Sol
     ],
@@ -81,6 +83,29 @@ describe("toProblem — mapping", () => {
     expect(map.toIndex.get("r1")).toBe(1);
   });
 
+  test("manual line judges are mirrored into problem.manualBusy", () => {
+    const t = mappingTournament();
+    t.days[0].rounds[1].matches[0].requiresLineJudges = true;
+    t.days[0].assignments.push({
+      matchId: "m2",
+      head: { refId: null, pinned: false },
+      assistant: null,
+      lineRef1: { refId: "r0", pinned: false },
+      lineRef2: { refId: null, pinned: false },
+    });
+    const { problem } = toProblem(t, 0);
+    expect(problem.manualBusy?.[0][1]).toBe(1);
+    expect(problem.manualBusy?.[1][1]).toBe(0);
+  });
+
+  test("solve-mode problems count required line-judge demand without reserving unpinned slots", () => {
+    const t = mappingTournament();
+    t.days[0].rounds[0].matches[0].requiresLineJudges = true;
+    const { problem } = toProblem(t, 0, { purpose: "solve" });
+    expect(problem.extraDutyDemandByRound?.[0]).toBe(2);
+    expect(problem.manualBusy?.[0][0]).toBe(0);
+  });
+
   test("pins + existing assignments -> Sol (indices + pin flags)", () => {
     expect(sol.head[0]).toBe(0); // r0
     expect(sol.headPin[0]).toBe(1); // pinned
@@ -105,6 +130,7 @@ function roundTripTournament(): Tournament {
         courtId: "c0",
         gender: (i % 2 === 0 ? "W" : "M") as "W" | "M",
         requiresAssistant: i !== 3, // last match head-only, rest need assistant
+        requiresLineJudges: false,
       },
     ],
   }));
@@ -130,7 +156,7 @@ function roundTripTournament(): Tournament {
 describe("round-trip: Tournament -> Problem -> solve -> applySol -> Tournament", () => {
   test("solved day is hard-valid and reads back identically", () => {
     const t = roundTripTournament();
-    const { problem, sol, map } = toProblem(t, 0);
+    const { problem, sol, map } = toProblem(t, 0, { purpose: "solve" });
     const res = solve(problem, emptyCarry(problem.N), { budgetMs: 40, seed: 1, pins: sol });
 
     expect(validate(problem, res.sol)).toEqual([]);
@@ -156,8 +182,10 @@ describe("round-trip: Tournament -> Problem -> solve -> applySol -> Tournament",
       matchId: "m0",
       head: { refId: "r2", pinned: true },
       assistant: { refId: null, pinned: false },
+      lineRef1: null,
+      lineRef2: null,
     });
-    const { problem, sol, map } = toProblem(t, 0);
+    const { problem, sol, map } = toProblem(t, 0, { purpose: "solve" });
     expect(sol.head[0]).toBe(2);
     expect(sol.headPin[0]).toBe(1);
 
@@ -168,5 +196,19 @@ describe("round-trip: Tournament -> Problem -> solve -> applySol -> Tournament",
     expect(m0.head.refId).toBe("r2");
     expect(m0.head.pinned).toBe(true);
     expect(validate(problem, res.sol)).toEqual([]);
+  });
+
+  test("generate fills required line-judge slots from the remaining free referees", () => {
+    const t = roundTripTournament();
+    t.days[0].rounds[0].matches[0].requiresLineJudges = true;
+
+    const { problem, sol, map } = toProblem(t, 0, { purpose: "solve" });
+    const res = solve(problem, emptyCarry(problem.N), { budgetMs: 40, seed: 3, pins: sol });
+    applySol(t.days[0], res.sol, map);
+
+    const m0 = t.days[0].assignments.find((a) => a.matchId === "m0")!;
+    expect(m0.lineRef1?.refId).not.toBeNull();
+    expect(m0.lineRef2?.refId).not.toBeNull();
+    expect(new Set([m0.head.refId, m0.assistant?.refId, m0.lineRef1?.refId, m0.lineRef2?.refId]).size).toBe(4);
   });
 });
