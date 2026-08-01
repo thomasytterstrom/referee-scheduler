@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Tournament } from "./tournament.ts";
-import { addDay, addRound, removeRound, removeDay, addMatch, removeMatch } from "./builder.ts";
+import { addDay, addRound, removeRound, removeDay, addMatch, removeMatch, editMatch, setRequiresAssistant } from "./builder.ts";
 
 function emptyT(): Tournament {
   return {
@@ -97,5 +97,33 @@ describe("builder — matches", () => {
     removeMatch(t, id);
     expect(t.days[0].rounds[0].matches).toHaveLength(0);
     expect(t.days[0].assignments).toHaveLength(0);
+  });
+});
+
+describe("builder — edit", () => {
+  test("editMatch updates gender/teams and clears an emptied field", () => {
+    const t = emptyT();
+    addDay(t);
+    addRound(t, 0, "09:00");
+    const id = addMatch(t, 0, 0, "court-1", { gender: "M", homeTeam: "A" })!;
+    editMatch(t, id, { gender: "W", homeTeam: "", awayTeam: "B" });
+    const m = t.days[0].rounds[0].matches[0];
+    expect(m.gender).toBe("W");
+    expect(m.homeTeam).toBeUndefined();
+    expect(m.awayTeam).toBe("B");
+  });
+
+  test("setRequiresAssistant off removes the assistant slot from the assignment", () => {
+    const t = emptyT();
+    addDay(t);
+    addRound(t, 0, "09:00");
+    const id = addMatch(t, 0, 0, "court-1", { gender: "M" })!;
+    t.days[0].assignments.push({
+      matchId: id, head: { refId: "ref-1", pinned: false },
+      assistant: { refId: "ref-1", pinned: false }, lineRef1: null, lineRef2: null,
+    });
+    setRequiresAssistant(t, id, false);
+    expect(t.days[0].rounds[0].matches[0].requiresAssistant).toBe(false);
+    expect(t.days[0].assignments[0].assistant).toBeNull();
   });
 });

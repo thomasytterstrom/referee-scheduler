@@ -92,3 +92,47 @@ export function removeMatch(t: Tournament, matchId: string): void {
     }
   }
 }
+
+export interface MatchPatch {
+  gender?: Gender;
+  homeTeam?: string;
+  awayTeam?: string;
+  matchName?: string;
+  matchNo?: string;
+}
+
+function locate(t: Tournament, matchId: string): { day: Day; match: Match } | null {
+  for (const day of t.days)
+    for (const round of day.rounds) {
+      const match = round.matches.find((m) => m.id === matchId);
+      if (match) return { day, match };
+    }
+  return null;
+}
+
+// Set when non-empty, delete the key when the caller passes "" (undefined = leave as-is).
+function patchField(match: Match, key: "homeTeam" | "awayTeam" | "matchName" | "matchNo", value?: string): void {
+  if (value === undefined) return;
+  const trimmed = value.trim();
+  if (trimmed) match[key] = trimmed;
+  else delete match[key];
+}
+
+export function editMatch(t: Tournament, matchId: string, patch: MatchPatch): void {
+  const found = locate(t, matchId);
+  if (!found) return;
+  if (patch.gender) found.match.gender = patch.gender;
+  patchField(found.match, "homeTeam", patch.homeTeam);
+  patchField(found.match, "awayTeam", patch.awayTeam);
+  patchField(found.match, "matchName", patch.matchName);
+  patchField(found.match, "matchNo", patch.matchNo);
+}
+
+export function setRequiresAssistant(t: Tournament, matchId: string, enabled: boolean): void {
+  const found = locate(t, matchId);
+  if (!found) return;
+  found.match.requiresAssistant = enabled;
+  const asg = found.day.assignments.find((a) => a.matchId === matchId);
+  if (!asg) return;
+  asg.assistant = enabled ? asg.assistant ?? { refId: null, pinned: false } : null;
+}
