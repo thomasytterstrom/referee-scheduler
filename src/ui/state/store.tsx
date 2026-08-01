@@ -20,6 +20,8 @@ import type { Sol } from "../../domain/types.ts";
 import { applySol, type RefIndexMap } from "../../model/adapter.ts";
 import type { TournamentStatus } from "../../persistence/db.ts";
 import { createAutosave } from "../../persistence/db.ts";
+import * as builder from "../../model/builder.ts";
+import type { MatchPatch, NewMatchInput } from "../../model/builder.ts";
 
 export interface Store {
   id: string;
@@ -60,6 +62,16 @@ export interface Store {
   onPin(matchId: string, slot: AssignmentSlotKind, pinned: boolean): void;
   onOverride(matchId: string, slot: AssignmentSlotKind, refId: string | null): void;
   toggleLineJudges(matchId: string, enabled: boolean): void;
+
+  // Manual builder (issue #13) — construct the schedule by hand. Each wraps a pure builder fn.
+  addDay(): void;
+  removeDay(dayIndex: number): void;
+  addRound(dayIndex: number, startTime: string): void;
+  removeRound(dayIndex: number, roundIndex: number): void;
+  addMatch(dayIndex: number, roundIndex: number, courtId: string, input: NewMatchInput): void;
+  removeMatch(matchId: string): void;
+  editMatch(matchId: string, patch: MatchPatch): void;
+  setRequiresAssistant(matchId: string, enabled: boolean): void;
 
   // Commit a solved Sol back into a day (Task 9 solve controller). The single atomic swap point:
   // clone the tournament, write the solution onto the target day, publish + autosave.
@@ -341,6 +353,17 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
         if (!assignment.lineRef2) assignment.lineRef2 = { refId: null, pinned: false };
       });
     },
+
+    addDay() { mutate((t) => builder.addDay(t)); },
+    removeDay(dayIndex) { mutate((t) => builder.removeDay(t, dayIndex)); },
+    addRound(dayIndex, startTime) { mutate((t) => builder.addRound(t, dayIndex, startTime)); },
+    removeRound(dayIndex, roundIndex) { mutate((t) => builder.removeRound(t, dayIndex, roundIndex)); },
+    addMatch(dayIndex, roundIndex, courtId, input) {
+      mutate((t) => { builder.addMatch(t, dayIndex, roundIndex, courtId, input); });
+    },
+    removeMatch(matchId) { mutate((t) => builder.removeMatch(t, matchId)); },
+    editMatch(matchId, patch) { mutate((t) => builder.editMatch(t, matchId, patch)); },
+    setRequiresAssistant(matchId, enabled) { mutate((t) => builder.setRequiresAssistant(t, matchId, enabled)); },
 
     applySolution(di, sol, map) {
       mutate((t) => {
