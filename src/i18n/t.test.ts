@@ -55,12 +55,13 @@ describe("t — locale selection and English fallback", () => {
 
   test("falls back to English when the active catalogue lacks a key", () => {
     setLocale("sv");
-    const saved = (sv as Record<string, Record<string, string>>).common.generate;
-    delete (sv as Record<string, Record<string, string>>).common.generate;
+    const common = (sv as Record<string, Record<string, unknown>>).common;
+    const saved = common.generate;
+    delete common.generate;
     try {
       expect(t("common.generate")).toBe("Generate"); // English fallback, not raw key
     } finally {
-      (sv as Record<string, Record<string, string>>).common.generate = saved;
+      common.generate = saved;
     }
   });
 
