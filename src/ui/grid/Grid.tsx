@@ -104,12 +104,19 @@ export function Grid({
   const rounds = [...day.rounds].sort((a, b) => a.index - b.index);
   const slotIssues = buildSlotIssueMap(tournament, dayIndex);
 
-  // Fixed layout splits width evenly, so give each court a floor width; table then overflows
-  // (wrap scrolls) instead of crushing columns when there are many courts.
-  const tableMinWidth = 60 + courts.length * 150;
+  // Preserve a comfortable editing width per court; large schedules scroll instead of crushing cells.
+  const tableMinWidth = 72 + courts.length * 210;
+  const gridMaxWidth = courts.length <= 3 ? 72 + courts.length * 400 + 18 : undefined;
 
   return (
-    <div className={styles.wrap} data-disabled={disabled}>
+    <div
+      className={styles.wrap}
+      style={{ maxWidth: gridMaxWidth }}
+      data-disabled={disabled}
+      role="region"
+      aria-label={t("wizard.review.title")}
+      tabIndex={0}
+    >
       <table className={styles.grid} style={{ minWidth: tableMinWidth }}>
         <thead>
           <tr>
@@ -327,7 +334,7 @@ function SlotControl({
     <div className={issue ? `${styles.slot} ${styles.slotInvalid}` : styles.slot}>
       <div className={styles.slotMain}>
         <span className={styles.role}>{roleLabel(kind)}</span>
-        <span className={styles.refName} style={color ? { color } : undefined}>
+        <span className={styles.refName}>
           <span className={styles.dot} style={{ background: color ?? "transparent" }} aria-hidden />
           {name}
         </span>

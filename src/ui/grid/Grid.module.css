@@ -2,16 +2,29 @@
    Self-contained (no shared design system yet); tuned for readability + print. */
 
 .wrap {
-  overflow-x: auto;
-  font-size: 12px;
+  width: 100%;
+  max-height: max(22rem, calc(100dvh - 13rem));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  font-size: 13px;
   color: var(--foreground);
+}
+
+.wrap:focus-visible {
+  outline: 3px solid color-mix(in oklch, var(--ring) 45%, transparent);
+  outline-offset: 2px;
 }
 
 .grid {
   border-collapse: collapse;
   table-layout: fixed;
   width: 100%;
-  min-width: 520px;
+  min-width: 702px;
 }
 
 .corner,
@@ -20,41 +33,45 @@
   background: var(--muted);
   font-weight: 600;
   border: 1px solid var(--border);
-  padding: 4px 6px;
+  padding: 8px 10px;
   text-align: left;
   white-space: nowrap;
 }
 
 .corner,
 .roundHead {
-  width: 60px;
+  width: 72px;
 }
 
 .courtHead {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 3;
+  box-shadow: 0 1px 0 var(--border);
 }
 
 .roundHead {
   position: sticky;
   left: 0;
-  z-index: 1;
-  text-align: right;
+  z-index: 2;
+  text-align: center;
   font-variant-numeric: tabular-nums;
+  box-shadow: 1px 0 0 var(--border);
 }
 
 .corner {
   position: sticky;
   top: 0;
   left: 0;
-  z-index: 3;
+  z-index: 4;
+  box-shadow: 1px 1px 0 var(--border);
 }
 
 .cell {
   border: 1px solid var(--border);
-  padding: 3px;
+  padding: 5px;
   vertical-align: top;
+  background: var(--background);
 }
 
 .idleCell {
@@ -71,10 +88,13 @@
 .match {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  border-radius: 6px;
-  padding: 4px;
+  gap: 5px;
+  min-height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px;
   background: var(--card);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.04);
 }
 
 .pinnedCell {
@@ -94,9 +114,9 @@
 
 .gender {
   font-weight: 700;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
-  padding: 2px 5px;
+  padding: 3px 6px;
   border-radius: 999px;
   color: var(--ref-cell-foreground);
 }
@@ -111,19 +131,19 @@
 
 .matchNo {
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .matchName {
   color: var(--primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .teams {
   color: var(--muted-foreground);
-  font-size: 11px;
-  line-height: 1.2;
+  font-size: 12px;
+  line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -140,10 +160,10 @@
   background: transparent;
   color: var(--muted-foreground);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1;
-  padding: 3px 8px;
+  padding: 4px 8px;
 }
 
 .toggleActive {
@@ -160,13 +180,13 @@
 .slot {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .slotMain {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .slotInvalid .override {
@@ -184,7 +204,7 @@
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  min-width: 52px;
+  min-width: 48px;
 }
 
 .refName {
@@ -210,16 +230,16 @@
   border: none;
   background: transparent;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
   padding: 1px 3px;
   border-radius: 4px;
-  opacity: 0.3;
+  opacity: 0.55;
   filter: grayscale(1);
 }
 
 .pin:hover:not(:disabled) {
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .pinActive {
@@ -236,9 +256,9 @@
   font: inherit;
   font-size: 11px;
   flex: 0 1 auto;
-  min-width: 64px;
-  max-width: 120px;
-  padding: 3px 4px;
+  min-width: 76px;
+  max-width: 132px;
+  padding: 4px 5px;
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--card);
@@ -248,11 +268,11 @@
 
 .override:disabled {
   cursor: default;
-  opacity: 0.5;
+  opacity: 0.68;
 }
 
 .wrap[data-disabled="true"] .match {
-  opacity: 0.65;
+  opacity: 0.9;
 }
 
 @media print {

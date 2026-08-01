@@ -189,6 +189,87 @@ describe("mergeImport — re-import reconciliation (§1.4)", () => {
     const asg = merged.tournament.days[0].assignments.find((a) => a.matchId === manualId);
     expect(asg?.head.refId).toBe("ref-y");
   });
+
+  test("carries a manual match on a round the import does not contain", () => {
+    const base = parseImport(SAMPLE).tournament;
+    base.referees.push({ id: "ref-y", name: "Manual" });
+    const manualId = "match-" + crypto.randomUUID();
+    // A brand-new time slot (22:15) absent from the federation export -> findOrCreateRound path.
+    base.days[0].rounds.push({
+      index: base.days[0].rounds.length,
+      startTime: "22:15",
+      matches: [
+        {
+          id: manualId,
+          courtId: base.courts[0].id,
+          gender: "M",
+          requiresAssistant: true,
+          requiresLineJudges: false,
+          startTime: "22:15",
+        },
+      ],
+    });
+    base.days[0].assignments.push({
+      matchId: manualId,
+      head: { refId: "ref-y", pinned: true },
+      assistant: { refId: null, pinned: false },
+      lineRef1: null,
+      lineRef2: null,
+    });
+
+    const merged = mergeImport(base, SAMPLE);
+    const round = merged.tournament.days[0].rounds.find((r) => r.startTime === "22:15");
+    expect(round?.matches.map((m) => m.id)).toContain(manualId);
+    expect(merged.removed).not.toContain(manualId);
+    const asg = merged.tournament.days[0].assignments.find((a) => a.matchId === manualId);
+    expect(asg?.head.refId).toBe("ref-y");
+    expect(asg?.head.pinned).toBe(true);
+  });
+
+  test("carries a manual match on a day the import does not contain", () => {
+    const base = parseImport(SAMPLE).tournament;
+    base.referees.push({ id: "ref-y", name: "Manual" });
+    const manualId = "match-" + crypto.randomUUID();
+    const newDayIndex = base.days.length; // beyond the import's days -> ensureIncDay path.
+    base.days.push({
+      index: newDayIndex,
+      availableCourtIds: [base.courts[0].id],
+      availability: { "ref-y": null },
+      rounds: [
+        {
+          index: 0,
+          startTime: "09:00",
+          matches: [
+            {
+              id: manualId,
+              courtId: base.courts[0].id,
+              gender: "W",
+              requiresAssistant: false,
+              requiresLineJudges: false,
+              startTime: "09:00",
+            },
+          ],
+        },
+      ],
+      assignments: [
+        {
+          matchId: manualId,
+          head: { refId: "ref-y", pinned: false },
+          assistant: null,
+          lineRef1: null,
+          lineRef2: null,
+        },
+      ],
+    });
+
+    const merged = mergeImport(base, SAMPLE);
+    expect(merged.tournament.days.length).toBe(newDayIndex + 1);
+    const carriedIds = merged.tournament.days[newDayIndex].rounds.flatMap((r) =>
+      r.matches.map((m) => m.id),
+    );
+    expect(carriedIds).toContain(manualId);
+    expect(merged.removed).not.toContain(manualId);
+  });
 });
 
 describe("mergeImport — multi-file union import", () => {

@@ -1,30 +1,35 @@
-// Import — drop one or more files (.xlsx/.csv/.tsv) or paste TSV/CSV, run the fixture parser as a
+// Import — drop one or more files (.xlsx/.csv/.tsv), run the fixture parser as a
 // fast-fill overlay onto the current tournament (via store.mergeImport), and surface the merge report
 // (per-file counts, union added/moved/removed, warnings, per-row errors). Referees are never touched.
 
 import { useState } from "react";
 import { useStore } from "../state/store.tsx";
-import type { ImportSource, MergeResult } from "../../import/fixtures.ts";
+import type { MergeResult } from "../../import/fixtures.ts";
 import { t } from "../../i18n/t.ts";
-import { Button } from "@/ui/shadcn/ui/button";
-import { Textarea } from "@/ui/shadcn/ui/textarea";
 import { FileDrop } from "../components/FileDrop.tsx";
-import { StepHeader } from "../components/StepHeader.tsx";
 
 function importedCount(result: MergeResult): number {
   return result.fileCounts.reduce((sum, file) => sum + file.matchCount, 0);
 }
 
+const PROFIXIO_URL =
+  "https://www.profixio.com/app/tournaments?term=&filters[open_registration]=false&filters[land_id]=se&filters[type]=turnering&filters[idrett]=SVB&filters[listingtype]=competitions&filters[show_club_tournaments]=false&tab=cuper";
+
 export function ImportStep({ readOnly = false }: { readOnly?: boolean }) {
   const store = useStore();
-  const [text, setText] = useState("");
   const [result, setResult] = useState<MergeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const run = (inputs: ImportSource[]) => {
+  const onFiles = async (files: File[]) => {
     if (readOnly) return;
     try {
       setError(null);
+      const inputs = await Promise.all(
+        files.map(async (file) => ({
+          name: file.name,
+          input: /\.xlsx$/i.test(file.name) ? await file.arrayBuffer() : await file.text(),
+        })),
+      );
       setResult(store.importMatches(inputs));
     } catch (e) {
       setResult(null);
@@ -32,25 +37,17 @@ export function ImportStep({ readOnly = false }: { readOnly?: boolean }) {
     }
   };
 
-  const onFiles = async (files: File[]) => {
-    if (readOnly) return;
-    try {
-      const inputs = await Promise.all(
-        files.map(async (file) => ({
-          name: file.name,
-          input: /\.xlsx$/i.test(file.name) ? await file.arrayBuffer() : await file.text(),
-        })),
-      );
-      run(inputs);
-    } catch (e) {
-      setResult(null);
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  };
-
   return (
-    <div className="max-w-[760px]">
-      <StepHeader title={t("wizard.import.title")} subtitle={t("wizard.import.instructions")} />
+    <div className="w-full">
+      <header className="mb-4">
+        <h3 className="text-base font-semibold">{t("wizard.import.title")}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t("wizard.import.instructions")}{" "}
+          <a href={PROFIXIO_URL} target="_blank" rel="noopener noreferrer" className="underline text-primary hover:text-primary/80">
+            {t("wizard.import.profixioLabel")}
+          </a>
+        </p>
+      </header>
 
       <FileDrop
         accept=".xlsx,.csv,.tsv"
@@ -60,22 +57,17 @@ export function ImportStep({ readOnly = false }: { readOnly?: boolean }) {
         onFiles={onFiles}
       />
 
-      <Textarea
-        className="my-3 resize-y font-mono text-sm"
-        rows={6}
-        value={text}
-        placeholder={t("wizard.import.paste")}
-        disabled={readOnly}
-        onChange={(e) => setText(e.target.value)}
-      />
-      <div className="flex gap-1.5">
-        <Button
-          disabled={readOnly || !text.trim()}
-          onClick={() => run([{ name: t("wizard.import.pasteSource"), input: text }])}
-        >
-          {t("common.import")}
-        </Button>
-      </div>
+      <details className="mt-3 text-sm text-muted-foreground">
+        <summary className="cursor-pointer font-medium hover:text-foreground">
+          {t("wizard.import.helpSummary")}
+        </summary>
+        <ol className="mt-2 list-decimal pl-5 space-y-1">
+          <li>{t("wizard.import.helpStep1")}</li>
+          <li>{t("wizard.import.helpStep2")}</li>
+          <li>{t("wizard.import.helpStep3")}</li>
+          <li>{t("wizard.import.helpStep4")}</li>
+        </ol>
+      </details>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
 

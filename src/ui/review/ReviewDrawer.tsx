@@ -23,12 +23,14 @@ export function ReviewDrawer({ tournament, dayIndex, runReason }: ReviewDrawerPr
   const breakdown = scoreDay(problem, sol, carryoverFor(tournament, dayIndex));
 
   return (
-    <section className="mt-5 flex flex-col gap-5 border-t pt-4">
-      <div className="min-w-0">
-        <RefereeView tournament={tournament} dayIndex={dayIndex} />
-        <CumulativeFairness tournament={tournament} dayIndex={dayIndex} />
+    <section className="mt-6 grid min-w-0 gap-5 border-t pt-5 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
+      <div className="min-w-0 overflow-x-auto rounded-xl border bg-card p-4 shadow-sm">
+        <div className="min-w-[37rem] space-y-5">
+          <RefereeView tournament={tournament} dayIndex={dayIndex} />
+          <CumulativeFairness tournament={tournament} dayIndex={dayIndex} />
+        </div>
       </div>
-      <div>
+      <div className="self-start rounded-xl border bg-card p-4 shadow-sm xl:sticky xl:top-0">
         <WarningsPanel
           tournament={tournament}
           dayIndex={dayIndex}

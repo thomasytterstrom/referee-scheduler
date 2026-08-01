@@ -15,8 +15,8 @@ solved **independently**) is persistent; each day carries its own draft/finalize
 
 - **Setup** — roster (referee names), courts (names), refs-per-match default, per-referee
   availability (per day, per round). Manual builder.
-- **Import** — paste/upload TSV/CSV; fast-fill **over** the manual model (import is an overlay, not a
-  replacement). Columns per the persistence/import ticket.
+- **Import** — upload TSV/CSV/XLSX (the Profixio federation export); fast-fill **over** the manual
+  model (import is an overlay, not a replacement). Columns per the persistence/import ticket.
 - **Generate** — the prominent call-to-action: run the solver (Web Worker). **Reshuffle** (new seed)
   sits beside it. Progress/cancel affordance is ticket 07.
 - **Review** — the main surface (below).

@@ -46,11 +46,15 @@
       "courtsOnDay": "Courts on Day {day}"
     },
     "import": {
-      "title": "Import",
-      "instructions": "Paste data or upload one or more TSV, CSV, or XLSX match exports.",
-      "paste": "Paste data",
+      "title": "Import from Profixio",
+      "instructions": "Upload the exported match file from",
+      "profixioLabel": "Profixio",
       "upload": "Upload files",
-      "pasteSource": "Pasted data",
+      "helpSummary": "How to export from Profixio",
+      "helpStep1": "Open your tournament in Profixio",
+      "helpStep2": "Go to Matcher",
+      "helpStep3": "Select Matchlista/utskrift → Addons → Export",
+      "helpStep4": "Upload the downloaded file here",
       "rowsImported": "Imported {count} matches.",
       "rowsSkipped": "Skipped {count} rows.",
       "rowError": "Row {row}: {message}",
@@ -69,16 +73,11 @@
       "reshuffle": "Reshuffle",
       "inProgress": "Generating…",
       "cancel": "Cancel",
-      "elapsed": "{seconds}s elapsed",
-      "stat": {
-        "score": "Best score",
-        "iters": "Iterations",
-        "elapsed": "Elapsed"
-      },
       "blockedTitle": "Can't generate yet",
       "closeFix": "Close & fix",
       "bentBanner": "Generated with some fairness rules bent — see warnings.",
-      "placeholder": "Generation runs here in a later step."
+      "placeholder": "Generation runs here in a later step.",
+      "noCourts": "No courts selected for this day — enable at least one court in Setup."
     },
     "review": {
       "title": "Review",

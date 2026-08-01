@@ -1,13 +1,9 @@
-// Task 9 — the solve state machine (issues/07-solve-progress-ui.md). Framework-light hook: it owns
-// the worker lifecycle and drives the blocking Generate modal. Flow:
+// Solve state machine. Owns worker lifecycle + blocking Generate modal.
 //   idle ─(start)→ precheck (main thread, synchronous)
 //        ├─ fail → { phase:"error" } (no worker spawned)
 //        └─ ok   → { phase:"solving" }, spawn worker, post SolveReq
-//              ├─ progress → pushed to the modal's ticker (subscribeTicker, patched in place)
-//              ├─ cancel   → postMessage({type:"cancel"}); still awaits the final Done
-//              └─ done     → wait max(0, 600 − sinceOpened) ms, applySolution, close, warn-if-bent.
-// The ticker is delivered through a tiny pub/sub (not React state) so a solve's progress ticks re-render
-// only the modal, never the whole wizard/grid.
+//              ├─ cancel → postMessage({type:"cancel"}); still awaits the final Done
+//              └─ done   → applySolution, close, warn-if-bent.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toProblem, type RefIndexMap } from "../../model/adapter.ts";
@@ -18,14 +14,9 @@ import type { Problem } from "../../domain/types.ts";
 import type { Day } from "../../model/tournament.ts";
 import type { CancelReq, DoneMsg, OutMsg, SolveReq } from "../../solver/protocol.ts";
 import { useStore } from "../state/store.tsx";
+import { t } from "../../i18n/t.ts";
 
 export type SolveMode = "generate" | "reshuffle";
-
-export interface Ticker {
-  bestScore: number;
-  iters: number;
-  elapsedMs: number;
-}
 
 // A round whose duty demand exceeds available referees — the precheck hard-fail unit.
 export interface PrecheckFailure {
@@ -38,7 +29,7 @@ export interface PrecheckFailure {
 export type SolveState =
   | { phase: "idle" }
   | { phase: "solving" }
-  | { phase: "error"; failures: PrecheckFailure[] };
+  | { phase: "error"; failures: PrecheckFailure[]; message?: string };
 
 export interface LastRun {
   bent: boolean; // a soft fairness rule (rest / Head / Assistant balance) was forced off target
@@ -51,7 +42,6 @@ export interface SolveController {
   start(mode: SolveMode): void;
   cancel(): void;
   dismiss(): void; // dismiss the precheck-error modal
-  subscribeTicker(cb: (t: Ticker) => void): () => void;
 }
 
 const MIN_DISPLAY_MS = 600;
@@ -86,7 +76,6 @@ export function useSolveController(): SolveController {
   const openedAtRef = useRef(0);
   // Captured at start so applying the result is unaffected by later day-switches (the modal blocks them).
   const applyRef = useRef<{ dayIndex: number; map: RefIndexMap } | null>(null);
-  const listeners = useRef(new Set<(t: Ticker) => void>());
 
   const teardown = useCallback(() => {
     workerRef.current?.terminate();
@@ -113,6 +102,11 @@ export function useSolveController(): SolveController {
 
       const { problem, sol, map } = toProblem(tournament, dayIndex, { purpose: "solve" });
 
+      if (problem.matches.length === 0) {
+        setState({ phase: "error", failures: [], message: t("wizard.generate.noCourts") });
+        return;
+      }
+
       // Synchronous precheck on the main thread — a round short of refs never reaches the worker.
       if (!feasibility(problem).ok) {
         setState({ phase: "error", failures: roundBlockers(problem, day) });
@@ -129,13 +123,7 @@ export function useSolveController(): SolveController {
       });
       workerRef.current = worker;
       worker.onmessage = (e: MessageEvent<OutMsg>) => {
-        const msg = e.data;
-        if (msg.type === "progress") {
-          const tick: Ticker = { bestScore: msg.bestScore, iters: msg.iters, elapsedMs: msg.elapsedMs };
-          listeners.current.forEach((l) => l(tick));
-        } else {
-          finish(msg);
-        }
+        if (e.data.type === "done") finish(e.data);
       };
 
       // Generate = anneal from the current schedule (pins held); Reshuffle = fresh seed, no warm start.
@@ -158,14 +146,7 @@ export function useSolveController(): SolveController {
 
   const dismiss = useCallback(() => setState({ phase: "idle" }), []);
 
-  const subscribeTicker = useCallback((cb: (t: Ticker) => void) => {
-    listeners.current.add(cb);
-    return () => {
-      listeners.current.delete(cb);
-    };
-  }, []);
-
   useEffect(() => teardown, [teardown]);
 
-  return { state, lastRun, start, cancel, dismiss, subscribeTicker };
+  return { state, lastRun, start, cancel, dismiss };
 }

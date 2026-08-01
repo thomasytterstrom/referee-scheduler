@@ -118,7 +118,7 @@ rescales from fixed **4 refs / 1 court** to **N refs / M courts** with synchroni
   [prototype/print-proto.html](prototype/print-proto.html) (`bun run print`). Full spec:
   [print-spec.md](print-spec.md).
 - [Solve-progress UI + Web Worker wiring](issues/07-solve-progress-ui.md) — **blocking modal over a
-  dimmed, frozen Review grid** (spinner + live best/iters/elapsed ticker from `progress` msgs); grid
+  dimmed, frozen Review grid** (spinner only — the live best/iters/elapsed ticker was dropped); grid
   updates **atomically on close**, never live-churns. **Cancel = keep best-so-far only** (one button;
   no discard/restore — a solve never returns nothing); **min modal display ≈600 ms** so a ~100 ms solve
   doesn't blink. Generate=`warmStart:true` (incremental), Reshuffle=new seed; **precheck runs

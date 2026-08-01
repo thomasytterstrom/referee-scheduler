@@ -57,15 +57,17 @@ export function ExportStep() {
   };
 
   return (
-    <div className="max-w-[760px]">
-      <StepHeader title={t("wizard.export.title")} subtitle={t("wizard.export.subtitle")} />
-      <div className="mb-3 flex gap-2.5">
-        <Button onClick={download}>
-          {t("wizard.export.downloadJson")}
-        </Button>
-        <Button variant="outline" onClick={save}>{t("wizard.export.saveLibrary")}</Button>
+    <div className="w-full min-w-0">
+      <div className="max-w-3xl">
+        <StepHeader title={t("wizard.export.title")} subtitle={t("wizard.export.subtitle")} />
+        <div className="mb-3 flex gap-2.5">
+          <Button onClick={download}>
+            {t("wizard.export.downloadJson")}
+          </Button>
+          <Button variant="outline" onClick={save}>{t("wizard.export.saveLibrary")}</Button>
+        </div>
+        {saved && <p className="text-muted-foreground italic">{t("wizard.export.saved")}</p>}
       </div>
-      {saved && <p className="text-muted-foreground italic">{t("wizard.export.saved")}</p>}
 
       <div className="mt-6 border-t pt-5">
         <h3 className="mb-2 text-sm text-muted-foreground">{t("wizard.export.print")}</h3>

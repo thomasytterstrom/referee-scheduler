@@ -1,7 +1,6 @@
 import { t } from "../../i18n/t.ts";
 import {
   DocHeader,
-  GenderTag,
   RefLabel,
   makeRefColorMap,
   byId,
@@ -55,7 +54,6 @@ export function CallSheets({ tournament, dayIndex, generatedAt, tournamentName }
                 <tr>
                   <th>{t("print.col.time")}</th>
                   <th>{t("print.col.match")}</th>
-                  <th>{t("print.col.class")}</th>
                   <th>{t("print.col.head")}</th>
                   <th>{t("print.col.assistant")}</th>
                    {showLineJudges && <th>{t("print.col.lineRef1")}</th>}
@@ -63,14 +61,16 @@ export function CallSheets({ tournament, dayIndex, generatedAt, tournamentName }
                 </tr>
               </thead>
               <tbody>
-                {entries.map(({ round, match, head, asst, lineRef1, lineRef2 }) => (
+                {entries.map(({ round, match, head, asst, lineRef1, lineRef2 }) => {
+                  const gender =
+                    match.gender === "W" ? t("common.gender.w") : t("common.gender.m");
+                  return (
                   <tr key={match.id}>
                     <td className="cs-time">
                       {round.startTime ?? t("print.roundLabel", { round: round.index + 1 })}
                     </td>
-                    <td>{match.matchNo ? `#${match.matchNo}` : "—"}</td>
-                    <td>
-                      <GenderTag gender={match.gender} />
+                    <td className="cs-match">
+                      {match.matchName ? `${match.matchName} - ${gender}` : gender}
                     </td>
                     <td>
                       <RefLabel ref={head} colorMap={colorMap} />
@@ -101,7 +101,8 @@ export function CallSheets({ tournament, dayIndex, generatedAt, tournamentName }
                       </td>
                     )}
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </section>

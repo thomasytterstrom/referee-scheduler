@@ -222,6 +222,10 @@
   white-space: nowrap;
   font-weight: 600;
 }
+.cs-match {
+  font-size: 11px;
+  line-height: 1.25;
+}
 
 /* ---------- screen preview: a centered paper frame, dropped for print ---------- */
 @media screen {

@@ -13,7 +13,7 @@ export function GenerateStep({
   disabled?: boolean;
 }) {
   return (
-    <div className="max-w-[760px]">
+    <div className="w-full max-w-3xl">
       <StepHeader title={t("wizard.generate.title")} subtitle={t("wizard.generate.subtitle")} />
       <div className="mb-3 flex gap-2.5">
         {/* TODO(Task 9): replace this seam with solveController + GenerateModal wiring. */}

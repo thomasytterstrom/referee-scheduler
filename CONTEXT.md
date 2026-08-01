@@ -17,3 +17,15 @@ The two referee roles on a match. Head is always required; Assistant only when t
 
 **LineRef-1** / **LineRef-2**:
 Optional per-match line judge roles. They are toggled manually in the grid, always appear as a pair, and follow the same no-double-booking rule as Head and Assistant slots.
+
+**Round** / **Time slot**:
+A synchronized clock-time slot within a day; all matches sharing a round play simultaneously. The solver uses the round _index_ (rest rule, synchronization); the start-time string is the slot's identity for both import and the manual builder.
+_Avoid_: timeslot, period
+
+**Manual match**:
+A match created by hand in the manual builder (`match-<uuid>`), keyed by (day, round, court) and left untouched by import. Contrast the **Imported match** (`match-fed-*` / `match-imp-*`), reconciled on re-import.
+_Avoid_: custom match
+
+**Manual builder**:
+The Setup surface for constructing days, time slots, courts, and matches by hand, with no Profixio export. Import is a fast-fill overlay over it, never a replacement.
+_Avoid_: manual entry, editor

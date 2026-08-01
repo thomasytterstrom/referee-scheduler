@@ -32,18 +32,19 @@ model). UI-transient state (current wizard step, selection, solve-progress) is n
 An import builds **Courts, Days, Rounds, Matches**. It never carries referees — the referee roster
 is entered separately (manual Setup step; an optional one-name-per-line paste is a separate,
 trivial parser, out of scope for this spec). Federation exports are match lists and contain no
-referee column.
+referee column. The concrete federation source is **Profixio** (the Swedish volleyball portal); the
+Import UI names it and links to its export flow.
 
 ### 1.1 Ingest formats
 
 Accept, through one detector:
 
 1. **`.xlsx` upload** — the real download, parsed client-side (SheetJS / `xlsx`). Primary path.
-2. **Pasted text** — tab- or comma-delimited, from a spreadsheet copy.
-3. **`.csv` / `.tsv` upload** — free once SheetJS is in.
+2. **`.csv` / `.tsv` upload** — free once SheetJS is in.
 
-Client-side only; no backend, no special hosting headers. MVP ships `.xlsx` + paste first;
-csv/tsv file-drop follows for free.
+Client-side only; no backend, no special hosting headers. MVP ships `.xlsx`; csv/tsv file-drop
+follows for free. (Paste-text ingest was dropped — the parser still accepts a string, but the
+Import UI is file-drop only.)
 
 ### 1.2 Column mapping (Swedish federation headers)
 
