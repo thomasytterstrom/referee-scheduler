@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Tournament } from "./tournament.ts";
-import { addDay, addRound, removeRound, removeDay } from "./builder.ts";
+import { addDay, addRound, removeRound, removeDay, addMatch, removeMatch } from "./builder.ts";
 
 function emptyT(): Tournament {
   return {
@@ -57,6 +57,45 @@ describe("builder — rounds", () => {
     });
     removeRound(t, 0, 0);
     expect(t.days[0].rounds).toHaveLength(0);
+    expect(t.days[0].assignments).toHaveLength(0);
+  });
+});
+
+describe("builder — matches", () => {
+  test("addMatch places a manual match (match-<uuid>) and defaults requiresAssistant true", () => {
+    const t = emptyT();
+    addDay(t);
+    addRound(t, 0, "09:00");
+    const id = addMatch(t, 0, 0, "court-1", { gender: "W", homeTeam: "A", awayTeam: "B" });
+    expect(id).toMatch(/^match-[0-9a-f-]+$/);
+    const m = t.days[0].rounds[0].matches[0];
+    expect(m.gender).toBe("W");
+    expect(m.homeTeam).toBe("A");
+    expect(m.requiresAssistant).toBe(true);
+    expect(m.startTime).toBe("09:00");
+  });
+
+  test("addMatch refuses an occupied cell", () => {
+    const t = emptyT();
+    addDay(t);
+    addRound(t, 0, "09:00");
+    addMatch(t, 0, 0, "court-1", { gender: "M" });
+    const second = addMatch(t, 0, 0, "court-1", { gender: "W" });
+    expect(second).toBeNull();
+    expect(t.days[0].rounds[0].matches).toHaveLength(1);
+  });
+
+  test("removeMatch drops the match and its assignment", () => {
+    const t = emptyT();
+    addDay(t);
+    addRound(t, 0, "09:00");
+    const id = addMatch(t, 0, 0, "court-1", { gender: "M" })!;
+    t.days[0].assignments.push({
+      matchId: id, head: { refId: "ref-1", pinned: false },
+      assistant: { refId: null, pinned: false }, lineRef1: null, lineRef2: null,
+    });
+    removeMatch(t, id);
+    expect(t.days[0].rounds[0].matches).toHaveLength(0);
     expect(t.days[0].assignments).toHaveLength(0);
   });
 });

@@ -3,7 +3,8 @@
 // first (store.mutate), so these never clone. Manual matches use newMatchId() (`match-<uuid>`),
 // which the import merge carries untouched (fixtures.ts §step 5).
 
-import type { Day, Tournament } from "./tournament.ts";
+import type { Day, Gender, Match, Tournament } from "./tournament.ts";
+import { newMatchId } from "./tournament.ts";
 
 export function addDay(t: Tournament): void {
   t.days.push({
@@ -45,4 +46,49 @@ export function removeRound(t: Tournament, dayIndex: number, roundIndex: number)
   day.rounds = day.rounds.filter((r) => r !== round);
   day.assignments = day.assignments.filter((a) => !goneIds.has(a.matchId));
   day.rounds.forEach((r, i) => (r.index = i));
+}
+
+export interface NewMatchInput {
+  gender: Gender;
+  homeTeam?: string;
+  awayTeam?: string;
+  requiresAssistant?: boolean;
+  requiresLineJudges?: boolean;
+}
+
+export function addMatch(
+  t: Tournament,
+  dayIndex: number,
+  roundIndex: number,
+  courtId: string,
+  input: NewMatchInput,
+): string | null {
+  const round = t.days[dayIndex]?.rounds.find((r) => r.index === roundIndex);
+  if (!round) return null;
+  if (round.matches.some((m) => m.courtId === courtId)) return null; // one match per cell
+  const match: Match = {
+    id: newMatchId(),
+    courtId,
+    gender: input.gender,
+    requiresAssistant: input.requiresAssistant ?? true,
+    requiresLineJudges: input.requiresLineJudges ?? false,
+    startTime: round.startTime,
+  };
+  if (input.homeTeam?.trim()) match.homeTeam = input.homeTeam.trim();
+  if (input.awayTeam?.trim()) match.awayTeam = input.awayTeam.trim();
+  round.matches.push(match);
+  return match.id;
+}
+
+export function removeMatch(t: Tournament, matchId: string): void {
+  for (const day of t.days) {
+    for (const round of day.rounds) {
+      const before = round.matches.length;
+      round.matches = round.matches.filter((m) => m.id !== matchId);
+      if (round.matches.length !== before) {
+        day.assignments = day.assignments.filter((a) => a.matchId !== matchId);
+        return;
+      }
+    }
+  }
 }
