@@ -16,6 +16,7 @@ import { GenerateModal } from "../solve/GenerateModal.tsx";
 import { Button } from "@/ui/shadcn/ui/button";
 import { Input } from "@/ui/shadcn/ui/input";
 import { ThemeToggle } from "../theme.tsx";
+import { LanguageToggle } from "../language.tsx";
 
 const STEPS = ["setup", "import", "generate", "review", "export"] as const;
 type Step = (typeof STEPS)[number];
@@ -83,7 +84,10 @@ export function Wizard({ onExit }: WizardProps) {
             onChange={(e) => store.setName(e.target.value)}
           />
           <DaySwitcher />
-          <ThemeToggle />
+          <div className="flex items-center gap-0.5">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
         </header>
 
         {store.conflict && (

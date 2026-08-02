@@ -1,0 +1,264 @@
+{
+  "common": {
+    "appName": "Domarschema",
+    "generate": "Generera",
+    "reshuffle": "Blanda om",
+    "import": "Importera",
+    "export": "Exportera",
+    "print": "Skriv ut",
+    "cancel": "Avbryt",
+    "back": "Tillbaka",
+    "next": "Nästa",
+    "save": "Spara",
+    "delete": "Ta bort",
+    "close": "Stäng",
+    "day": "Dag {day}",
+    "round": "omgång {round}",
+    "gender": { "w": "D", "m": "H" },
+    "role": {
+      "head": "Huvuddomare",
+      "assistant": "Assisterande",
+      "lineRef1": "Linje-1",
+      "lineRef2": "Linje-2"
+    }
+  },
+  "wizard": {
+    "step": {
+      "setup": "Uppställning",
+      "import": "Import",
+      "generate": "Generera",
+      "review": "Granska",
+      "export": "Export"
+    },
+    "setup": {
+      "title": "Uppställning",
+      "subtitle": "Lägg till domare och banor, välj sedan vilka banor som spelar varje dag.",
+      "referees": "Domare",
+      "courts": "Banor",
+      "refsPerMatch": "Domare per match",
+      "availability": "Tillgänglighet",
+      "addReferee": "Lägg till domare",
+      "addCourt": "Lägg till bana",
+      "refereeName": "Domarnamn (befintligt eller nytt)",
+      "courtName": "Bannamn",
+      "noReferees": "Inga domare än — lägg till din trupp.",
+      "noCourts": "Inga banor än — lägg till banor eller importera ett schema.",
+      "courtsOnDay": "Banor på dag {day}"
+    },
+    "import": {
+      "title": "Importera från Profixio",
+      "instructions": "Ladda upp den exporterade matchfilen från",
+      "profixioLabel": "Profixio",
+      "upload": "Ladda upp filer",
+      "helpSummary": "Så exporterar du från Profixio",
+      "helpStep1": "Öppna din turnering i Profixio",
+      "helpStep2": "Gå till Matcher",
+      "helpStep3": "Välj Matchlista/utskrift → Addons → Export",
+      "helpStep4": "Ladda upp den nedladdade filen här",
+      "rowsImported": "Importerade {count} matcher.",
+      "rowsSkipped": "Hoppade över {count} rader.",
+      "rowError": "Rad {row}: {message}",
+      "added": "{count} nya",
+      "moved": "{count} flyttade",
+      "removed": "{count} borttagna",
+      "fileCountsHeading": "Antal matcher per fil",
+      "fileCount": "{file}: {count}",
+      "warningsHeading": "Varningar",
+      "errorsHeading": "Radfel"
+    },
+    "generate": {
+      "title": "Generera schema",
+      "subtitle": "Fyll varje match med huvuddomare och assisterande.",
+      "run": "Generera",
+      "reshuffle": "Blanda om",
+      "inProgress": "Genererar…",
+      "cancel": "Avbryt",
+      "blockedTitle": "Kan inte generera än",
+      "closeFix": "Stäng & åtgärda",
+      "bentBanner": "Genererat med vissa rättviseregler tänjda — se varningar.",
+      "placeholder": "Generering körs här i ett senare steg.",
+      "noCourts": "Inga banor valda för denna dag — aktivera minst en bana i Uppställning."
+    },
+    "review": {
+      "title": "Granska",
+      "subtitle": "Nåla fast eller ändra valfri plats — rutnätet redigerar den valda dagen.",
+      "empty": "Inga matcher än — importera ett schema för att granska."
+    },
+    "export": {
+      "title": "Export",
+      "subtitle": "Ladda ner en JSON-säkerhetskopia eller spara i webbläsarens bibliotek.",
+      "downloadJson": "Ladda ner JSON",
+      "importJson": "Läs in JSON",
+      "saveLibrary": "Spara i bibliotek",
+      "saved": "Sparat i webbläsarens bibliotek.",
+      "print": "Skriv ut",
+      "printSubtitle": "Skriv ut banblad för den valda dagen.",
+      "printArtifact": "Skriv ut {artifact}",
+      "noDay": "Inga matcher än — importera ett schema för att skriva ut."
+    },
+    "picker": {
+      "new": "Ny turnering",
+      "import": "Importera JSON",
+      "importError": "Kunde inte importera filen: {error}",
+      "empty": "Inga sparade turneringar än.",
+      "updated": "Uppdaterad {date}",
+      "defaultName": "Namnlös turnering",
+      "switch": "Byt turnering",
+      "tagline": "Rättvisa domarscheman för varje beachturnering.",
+      "yourTournaments": "Dina turneringar"
+    },
+    "nameLabel": "Turneringsnamn"
+  },
+  "grid": {
+    "toggle": { "overview": "Översikt", "grid": "Rutnät", "lineJudges": "Linjedomare", "lineJudgesConfirmDisable": "Ta bort tilldelade linjedomare?" },
+    "header": { "round": "Omgång", "court": "Bana" },
+    "matchLabel": "Match {match}",
+    "noAssistant": "—",
+    "empty": "Ingen match",
+    "pin": "Nåla fast",
+    "unpin": "Lossa",
+    "pinned": "Fastnålad",
+    "override": "Välj domare",
+    "noReferee": "—",
+    "roundShort": "O{round}",
+    "issue": {
+      "doubleBooked": "Konflikt: redan tilldelad denna omgång",
+      "unavailable": "Konflikt: domare otillgänglig denna omgång"
+    }
+  },
+  "warnings": {
+    "header": {
+      "clean": "Inga problem — alla domare är balanserade och utvilade.",
+      "cleanSub": "Vila, balans och parning ligger inom målvärdena.",
+      "yellowOnly": "Schemat ser bra ut — några mindre rättvisenoteringar.",
+      "amber": "Några problem värda att titta på.",
+      "blocker": "Lösning blockerad — åtgärda detta innan generering."
+    },
+    "run": {
+      "budget": "Genereringen stoppade vid tidsgränsen — resultatet kanske inte är optimalt. Generera igen för att fortsätta förbättra.",
+      "cancelled": "Du stoppade genereringen tidigt — visar bästa resultatet hittills. Generera igen för att fortsätta."
+    },
+    "blocker": {
+      "tooManyDuties": "För många uppdrag för tillgängliga domare {time} — behöver {demand}, har {available}. Lägg till en domare eller tillgänglighet där."
+    },
+    "hint": {
+      "generic": "Blanda om eller ändra för att förbättra.",
+      "forcedRest": "Inte tillräckligt med domare {t1}–{t2} — lägg till tillgänglighet eller en domare där."
+    },
+    "rest": {
+      "headline": "Vileregel tänjd — {n} domare arbetar för länge utan paus",
+      "instance": "{ref}: {s} uppdrag i rad, {t1}–{t2}"
+    },
+    "headBalance": {
+      "headline": "Huvuddomaruppdrag ojämna — {n} domare utanför mål",
+      "over": "{ref}: {k} huvuddomaruppdrag över mål",
+      "under": "{ref}: {k} huvuddomaruppdrag under mål"
+    },
+    "asstBalance": {
+      "headline": "Assisterandeuppdrag ojämna — {n} domare utanför mål",
+      "over": "{ref}: {k} assisterandeuppdrag över mål",
+      "under": "{ref}: {k} assisterandeuppdrag under mål"
+    },
+    "minor": {
+      "collapsed": "Mindre rättvisenoteringar ({n})",
+      "gender": "{ref}: ojämn könsfördelning i {role}-uppdrag",
+      "pair": "{refA} → {refB} parade {count}×, över det vanliga {cap}",
+      "sits": "{ref}: {k} omgångar vila i rad, {t1}–{t2}",
+      "backToBack": "{ref}: huvuddomare {t1} och sedan {t2} — kan varvas"
+    }
+  },
+  "print": {
+    "artifact": {
+      "wallGrid": "Stort väggschema",
+      "dutySlips": "Domaruppdragslappar",
+      "callSheets": "Banblad"
+    },
+    "header": {
+      "allCourts": "Dag {day} — alla banor",
+      "dutySlips": "Dag {day} — domaruppdragslappar",
+      "callSheet": "Dag {day} — {court}",
+      "generatedAt": "Genererat {timestamp}"
+    },
+    "slip": {
+      "title": "Dina uppdrag idag",
+      "dutyCount": "{count} uppdrag",
+      "none": "Inga uppdrag idag."
+    },
+    "roundLabel": "O{round}",
+    "roleShort": {
+      "head": "H",
+      "assistant": "A",
+      "lineRef1": "L1",
+      "lineRef2": "L2"
+    },
+    "col": {
+      "round": "Omgång",
+      "time": "Tid",
+      "court": "Bana",
+      "match": "Match",
+      "class": "Klass",
+      "role": "Roll",
+      "head": "Huvuddomare",
+      "assistant": "Assisterande",
+      "lineRef1": "Linje-1",
+      "lineRef2": "Linje-2"
+    }
+  },
+  "refereeView": {
+    "heading": "Domare",
+    "round": "O{round}",
+    "abbr": { "head": "H", "assistant": "A", "lineRef1": "L1", "lineRef2": "L2", "sit": "·" },
+    "resting": "Vilar",
+    "unavailable": "Otillgänglig",
+    "load": "{count} / {target}",
+    "empty": "Inga domare tillgängliga denna dag.",
+    "cumulativeHeading": "Totalt till och med dag {day}"
+  },
+  "library": {
+    "title": "Domarbibliotek",
+    "subtitle": "Sparade domarnamn, återanvända mellan turneringar. Lägg till domare i en turnerings Uppställning; byt namn eller ta bort dem här.",
+    "empty": "Inga sparade domare än — lägg till domare i en turneringsuppställning.",
+    "rename": "Byt namn på domare",
+    "duplicate": "En domare med namnet ”{name}” finns redan.",
+    "confirmDelete": "Ta bort ”{name}” från biblioteket? Turneringar som redan använder domaren behåller sin kopia."
+  },
+  "cloud": {
+    "title": "Molnkatalogsynk",
+    "subtitle": "Logga in för att synka detta domarbibliotek med den delade federationskatalogen.",
+    "unconfigured": "Molnsynk är av. Lägg till VITE_SUPABASE_URL och VITE_SUPABASE_ANON_KEY för att aktivera Supabase.",
+    "email": "E-postadress",
+    "signIn": "Skicka magisk länk",
+    "sending": "Skickar…",
+    "signOut": "Logga ut",
+    "linkSent": "Kolla din e-post för en inloggningslänk.",
+    "syncedAs": "Synkad som {email}.",
+    "status": "Status: {status}",
+    "sync": {
+      "local": "endast lokalt",
+      "syncing": "synkar",
+      "synced": "synkad",
+      "error": "synkfel"
+    }
+  },
+  "tournamentCloud": {
+    "loading": "Laddar…",
+    "shared": "delad",
+    "archive": "Arkivera",
+    "unarchive": "Återställ",
+    "conflict": "Denna turnering ändrades på annat håll — dina osparade ändringar kan skriva över deras.",
+    "conflictReload": "Läs in senaste",
+    "readOnlyArchived": "Denna turnering är arkiverad och öppnas skrivskyddad. Återställ den från väljaren för att redigera.",
+    "filter": {
+      "active": "Aktiva",
+      "archived": "Arkiverade",
+      "emptyArchived": "Inga arkiverade turneringar."
+    },
+    "share": {
+      "title": "Dela turnering",
+      "emailPlaceholder": "Bjud in via e-postadress",
+      "invite": "Bjud in",
+      "pending": "inbjudan väntar",
+      "noEditors": "Inga medredigerare än."
+    }
+  }
+}

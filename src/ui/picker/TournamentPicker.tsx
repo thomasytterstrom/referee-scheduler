@@ -16,9 +16,11 @@ import { fetchCloudTournament, useCloudTournaments } from "../state/cloudTournam
 import type { CloudTournamentMeta } from "../../persistence/supabaseTournaments.ts";
 import { deserialize } from "../../persistence/serialize.ts";
 import { t } from "../../i18n/t.ts";
+import { formatDateTime } from "../../i18n/locale.ts";
 import { Button } from "@/ui/shadcn/ui/button";
 import { Card } from "@/ui/shadcn/ui/card";
 import { ThemeToggle } from "../theme.tsx";
+import { LanguageToggle } from "../language.tsx";
 import { TournamentSharePanel } from "./TournamentSharePanel.tsx";
 import bannerImg from "../../assets/beach-banner.png";
 import { useCloudDirectory } from "../state/cloudDirectory.tsx";
@@ -59,7 +61,10 @@ function PickerHero({
         className="absolute inset-0 h-full w-full object-cover object-center"
       />
       <div className="absolute inset-0 bg-gradient-to-br from-primary/60 via-primary/40 to-primary/60" />
-      <ThemeToggle className="absolute top-4 right-4 z-10 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" />
+      <div className="absolute top-4 right-4 z-10 flex items-center gap-0.5 [&>button]:text-primary-foreground [&>button]:hover:bg-primary-foreground/10 [&>button]:hover:text-primary-foreground">
+        <LanguageToggle />
+        <ThemeToggle />
+      </div>
       <div className="relative mx-auto flex max-w-3xl flex-col items-start gap-5 px-6 py-20 text-primary-foreground sm:py-28">
         <h1 className="text-4xl font-semibold tracking-tight drop-shadow-sm sm:text-5xl">
           {t("common.appName")}
@@ -252,7 +257,7 @@ function CloudTournamentPicker({ onOpen }: { onOpen: (a: Active) => void | Promi
                       )}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {t("wizard.picker.updated", { date: new Date(m.updatedAt).toLocaleString() })}
+                      {t("wizard.picker.updated", { date: formatDateTime(m.updatedAt) })}
                     </span>
                   </button>
 
@@ -384,7 +389,7 @@ function LocalTournamentPicker({ onOpen }: { onOpen: (a: Active) => void | Promi
                   >
                     <span className="truncate font-semibold">{m.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {t("wizard.picker.updated", { date: new Date(m.updatedAt).toLocaleString() })}
+                      {t("wizard.picker.updated", { date: formatDateTime(m.updatedAt) })}
                     </span>
                   </button>
                   <Button

@@ -5,8 +5,9 @@
 // When signed in (Supabase session available), tournaments are stored in the cloud (issue #9). A
 // CloudTournamentsProvider wraps the picker so the cloud list is available and saves are dual-written.
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { getLastOpenedId, loadTournament, setLastOpenedId } from "./persistence/db.ts";
+import { getLocale, subscribeLocale } from "./i18n/locale.ts";
 import { StoreProvider } from "./ui/state/store.tsx";
 import { CloudDirectoryProvider, useCloudDirectory } from "./ui/state/cloudDirectory.tsx";
 import { CloudTournamentsProvider } from "./ui/state/cloudTournaments.tsx";
@@ -18,6 +19,8 @@ import type { Active } from "./ui/picker/TournamentPicker.tsx";
 import { saveCloudTournament } from "./persistence/supabaseTournaments.ts";
 
 function AppInner() {
+  // Re-render the tree when the locale changes; t() reads the active locale at render time.
+  useSyncExternalStore(subscribeLocale, getLocale);
   const { session, client } = useCloudDirectory();
   const [active, setActive] = useState<Active | null>(null);
   const [loading, setLoading] = useState(true);
