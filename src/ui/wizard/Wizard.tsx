@@ -84,8 +84,10 @@ export function Wizard({ onExit }: WizardProps) {
             onChange={(e) => store.setName(e.target.value)}
           />
           <DaySwitcher />
-          <LanguageToggle />
-          <ThemeToggle />
+          <div className="flex items-center gap-0.5">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
         </header>
 
         {store.conflict && (

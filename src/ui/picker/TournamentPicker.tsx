@@ -61,9 +61,9 @@ function PickerHero({
         className="absolute inset-0 h-full w-full object-cover object-center"
       />
       <div className="absolute inset-0 bg-gradient-to-br from-primary/60 via-primary/40 to-primary/60" />
-      <div className="absolute top-4 right-4 z-10 flex items-center gap-1">
-        <LanguageToggle className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" />
-        <ThemeToggle className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" />
+      <div className="absolute top-4 right-4 z-10 flex items-center gap-0.5 [&>button]:text-primary-foreground [&>button]:hover:bg-primary-foreground/10 [&>button]:hover:text-primary-foreground">
+        <LanguageToggle />
+        <ThemeToggle />
       </div>
       <div className="relative mx-auto flex max-w-3xl flex-col items-start gap-5 px-6 py-20 text-primary-foreground sm:py-28">
         <h1 className="text-4xl font-semibold tracking-tight drop-shadow-sm sm:text-5xl">

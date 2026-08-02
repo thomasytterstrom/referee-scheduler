@@ -217,7 +217,7 @@
   "library": {
     "title": "Domarbibliotek",
     "subtitle": "Sparade domarnamn, återanvända mellan turneringar. Lägg till domare i en turnerings Uppställning; byt namn eller ta bort dem här.",
-    "empty": "Inga sparade domare än — lägg till domare i en turnerings Uppställning.",
+    "empty": "Inga sparade domare än — lägg till domare i en turneringsuppställning.",
     "rename": "Byt namn på domare",
     "duplicate": "En domare med namnet ”{name}” finns redan.",
     "confirmDelete": "Ta bort ”{name}” från biblioteket? Turneringar som redan använder domaren behåller sin kopia."
