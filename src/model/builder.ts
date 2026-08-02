@@ -27,10 +27,17 @@ function sortRounds(day: Day): void {
   day.rounds.forEach((r, i) => (r.index = i));
 }
 
+// Zero-pad the hour of an "H:MM" slot so string sort (sortRounds) is chronological ("9:00" -> "09:00").
+// Non-"H:MM" input is left as typed — the builder stays permissive about slot labels.
+function normalizeTime(s: string): string {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(s);
+  return m ? `${m[1].padStart(2, "0")}:${m[2]}` : s;
+}
+
 export function addRound(t: Tournament, dayIndex: number, startTime: string): void {
   const day = t.days[dayIndex];
   if (!day) return;
-  const time = startTime.trim();
+  const time = normalizeTime(startTime.trim());
   if (!time) return;
   if (day.rounds.some((r) => r.startTime === time)) return; // dedup within the day
   day.rounds.push({ index: day.rounds.length, startTime: time, matches: [] });

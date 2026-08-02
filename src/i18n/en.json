@@ -59,7 +59,7 @@
       "gender": "Gender",
       "home": "Home team",
       "away": "Away team",
-      "needsAssistant": "Needs Assistant",
+      "removeAssistant": "No assistant",
       "lineJudges": "Line judges",
       "add": "Add",
       "save": "Save",
@@ -132,7 +132,7 @@
     "nameLabel": "Tournament name"
   },
   "grid": {
-    "toggle": { "overview": "Overview", "grid": "Grid", "lineJudges": "Line refs", "lineJudgesConfirmDisable": "Remove assigned line judges?" },
+    "toggle": { "overview": "Overview", "grid": "Grid", "lineJudges": "Line refs", "lineJudgesConfirmDisable": "Remove assigned line judges?", "removeAssistant": "No assistant" },
     "header": { "round": "Round", "court": "Court" },
     "matchLabel": "Match {match}",
     "noAssistant": "—",

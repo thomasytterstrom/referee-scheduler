@@ -52,19 +52,26 @@ export function MatchDialog({ open, mode, initial, onSubmit, onDelete, onClose }
           <DialogTitle>{t(mode === "add" ? "wizard.build.addMatch" : "wizard.build.editMatch")}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-3">
-          <div className="flex gap-4" role="radiogroup" aria-label={t("wizard.build.gender")}>
+          <div className="flex gap-2" role="radiogroup" aria-label={t("wizard.build.gender")}>
             {(["M", "W"] as const).map((g) => (
-              <label key={g} className="flex items-center gap-1.5">
-                <input type="radio" name="gender" checked={value.gender === g} onChange={() => set("gender", g)} />
+              <Button
+                key={g}
+                type="button"
+                size="sm"
+                variant={value.gender === g ? "default" : "outline"}
+                role="radio"
+                aria-checked={value.gender === g}
+                onClick={() => set("gender", g)}
+              >
                 {t(g === "W" ? "common.gender.w" : "common.gender.m")}
-              </label>
+              </Button>
             ))}
           </div>
           <Input placeholder={t("wizard.build.home")} value={value.homeTeam} onChange={(e) => set("homeTeam", e.target.value)} />
           <Input placeholder={t("wizard.build.away")} value={value.awayTeam} onChange={(e) => set("awayTeam", e.target.value)} />
           <label className="flex items-center gap-2">
-            <Checkbox checked={value.requiresAssistant} onCheckedChange={(v) => set("requiresAssistant", v === true)} />
-            {t("wizard.build.needsAssistant")}
+            <Checkbox checked={!value.requiresAssistant} onCheckedChange={(v) => set("requiresAssistant", v !== true)} />
+            {t("wizard.build.removeAssistant")}
           </label>
           <label className="flex items-center gap-2">
             <Checkbox checked={value.requiresLineJudges} onCheckedChange={(v) => set("requiresLineJudges", v === true)} />

@@ -22,11 +22,15 @@ Requires [Bun](https://bun.sh) (this repo has 1.3.x). Zero dependencies — pure
 ```
 bun run bench    # measurement sweep: validity / penalty / timing / incremental / reshuffle
 bun run tui      # interactive: drive Generate / Reshuffle / pin / override / finalize-day by hand
+bun run ui       # serve ui-proto.html
+bun run progress # serve progress-proto.html
+bun run print    # serve print-proto.html
 ```
 
 The **`bun run tui`** shell is throwaway. The **`src/` modules are portable** — `score.ts`,
 `solver.ts`, `validate.ts`, `carry.ts`, `types.ts` lift into the real app almost verbatim; only the
-`tui.ts` / `bench.ts` harnesses stay behind. Default TUI size is rest-saturated (M≈N/2, every court
+harnesses (`tui.ts`, `bench.ts`, `ui-serve.ts`, `progress-serve.ts`, `print-serve.ts`, the
+`verify-*.ts` scripts, and the `*-proto.html` pages) stay behind. Default TUI size is rest-saturated (M≈N/2, every court
 busy every round → rest can't be satisfied); type `c 12 4 10 2` for a rest-feasible layout where the
 rest penalty drops to ~0.
 

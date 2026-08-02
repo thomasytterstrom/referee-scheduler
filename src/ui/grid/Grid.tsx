@@ -233,12 +233,12 @@ function MatchCell({
       <div className={styles.toggles}>
         <button
           type="button"
-          className={match.requiresAssistant ? `${styles.toggle} ${styles.toggleActive}` : styles.toggle}
+          className={!match.requiresAssistant ? `${styles.toggle} ${styles.toggleActive}` : styles.toggle}
           onClick={() => onToggleAssistant(match.id, !match.requiresAssistant)}
           disabled={disabled}
-          aria-pressed={match.requiresAssistant}
+          aria-pressed={!match.requiresAssistant}
         >
-          {t("wizard.build.needsAssistant")}
+          {t("grid.toggle.removeAssistant")}
         </button>
         <button
           type="button"

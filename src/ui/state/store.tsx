@@ -86,12 +86,15 @@ function ensureAvailability(t: Tournament): void {
     for (const ref of t.referees) if (!(ref.id in day.availability)) day.availability[ref.id] = null;
 }
 
-function findMatch(day: Day, matchId: string): Match | undefined {
-  for (const round of day.rounds) {
-    const m = round.matches.find((x) => x.id === matchId);
-    if (m) return m;
-  }
-  return undefined;
+// Locate a match (and its owning day) by id across the whole tournament — matchIds are globally
+// unique, so slot mutations key on the id alone, not on the currently-selected dayIndex.
+function locateMatch(t: Tournament, matchId: string): { day: Day; match: Match } | null {
+  for (const day of t.days)
+    for (const round of day.rounds) {
+      const match = round.matches.find((x) => x.id === matchId);
+      if (match) return { day, match };
+    }
+  return null;
 }
 
 function ensureAssignment(day: Day, match: Match): Assignment {
@@ -310,36 +313,28 @@ export function StoreProvider({ initial, children }: { initial: StoreInit; child
     },
 
     onPin(matchId, kind, pinned) {
-      const di = dayIndex;
       mutate((t) => {
-        const day = t.days[di];
-        if (!day) return;
-        const match = findMatch(day, matchId);
-        if (!match) return;
-        const slot = getAssignmentSlot(ensureAssignment(day, match), kind);
+        const found = locateMatch(t, matchId);
+        if (!found) return;
+        const slot = getAssignmentSlot(ensureAssignment(found.day, found.match), kind);
         if (slot) slot.pinned = pinned;
       });
     },
     onOverride(matchId, kind, refId) {
-      const di = dayIndex;
       mutate((t) => {
-        const day = t.days[di];
-        if (!day) return;
-        const match = findMatch(day, matchId);
-        if (!match) return;
-        const slot = getAssignmentSlot(ensureAssignment(day, match), kind);
+        const found = locateMatch(t, matchId);
+        if (!found) return;
+        const slot = getAssignmentSlot(ensureAssignment(found.day, found.match), kind);
         if (!slot) return;
         slot.refId = refId;
         slot.pinned = refId !== null;
       });
     },
     toggleLineJudges(matchId, enabled) {
-      const di = dayIndex;
       mutate((t) => {
-        const day = t.days[di];
-        if (!day) return;
-        const match = findMatch(day, matchId);
-        if (!match) return;
+        const found = locateMatch(t, matchId);
+        if (!found) return;
+        const { day, match } = found;
         match.requiresLineJudges = enabled;
         const existing = day.assignments.find((a) => a.matchId === match.id);
         if (!enabled) {
