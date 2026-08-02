@@ -6,6 +6,8 @@ import { useDirectory } from "../state/directory.tsx";
 import { sortByName } from "../../model/directory.ts";
 import { t } from "../../i18n/t.ts";
 import { makeRefColorMap } from "../grid/refColor.ts";
+import { BuildGrid } from "../grid/BuildGrid.tsx";
+import type { MatchFormValue } from "../grid/MatchDialog.tsx";
 import { Button } from "@/ui/shadcn/ui/button";
 import { Input } from "@/ui/shadcn/ui/input";
 import { Checkbox } from "@/ui/shadcn/ui/checkbox";
@@ -16,6 +18,7 @@ export function SetupStep({ readOnly = false }: { readOnly?: boolean }) {
   const dir = useDirectory();
   const [refName, setRefName] = useState("");
   const [courtName, setCourtName] = useState("");
+  const [slotTime, setSlotTime] = useState("");
   const day = store.tournament.days[store.dayIndex];
 
   const colorMap = makeRefColorMap(store.tournament.referees.map((r) => r.id));
@@ -38,6 +41,17 @@ export function SetupStep({ readOnly = false }: { readOnly?: boolean }) {
       store.addCourt(courtName);
       setCourtName("");
     }
+  };
+  const addSlot = () => {
+    if (readOnly || !slotTime.trim()) return;
+    store.addRound(store.dayIndex, slotTime);
+    setSlotTime("");
+  };
+  // A form value maps to editMatch (fields) + the two toggle mutators (slot requirements).
+  const applyMatch = (matchId: string, v: MatchFormValue) => {
+    store.editMatch(matchId, { gender: v.gender, homeTeam: v.homeTeam, awayTeam: v.awayTeam });
+    store.setRequiresAssistant(matchId, v.requiresAssistant);
+    store.toggleLineJudges(matchId, v.requiresLineJudges);
   };
 
   return (
@@ -154,6 +168,68 @@ export function SetupStep({ readOnly = false }: { readOnly?: boolean }) {
           </div>
         </section>
       )}
+
+      <section className="mt-8 border-t pt-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-sm text-muted-foreground">{t("wizard.setup.buildHeading")}</h3>
+          {day ? (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={readOnly}
+              onClick={() => {
+                if (day.rounds.some((r) => r.matches.length) && !confirm(t("wizard.setup.deleteDayConfirm", { day: store.dayIndex + 1 }))) return;
+                store.removeDay(store.dayIndex);
+              }}
+            >
+              {t("wizard.setup.deleteDay")}
+            </Button>
+          ) : (
+            <Button size="sm" disabled={readOnly} onClick={() => store.addDay()}>
+              {t("wizard.setup.addDay")}
+            </Button>
+          )}
+        </div>
+
+        {!day ? (
+          <p className="text-muted-foreground italic">{t("wizard.setup.noDays")}</p>
+        ) : store.tournament.courts.length === 0 ? (
+          <p className="text-muted-foreground italic">{t("wizard.setup.noCourts")}</p>
+        ) : (
+          <>
+            <div className="mb-3 flex gap-1.5">
+              <Input
+                className="max-w-40"
+                value={slotTime}
+                placeholder={t("wizard.setup.slotPlaceholder")}
+                disabled={readOnly}
+                onChange={(e) => setSlotTime(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && addSlot()}
+              />
+              <Button disabled={readOnly || !slotTime.trim()} onClick={addSlot}>
+                {t("wizard.setup.addSlot")}
+              </Button>
+            </div>
+            <BuildGrid
+              tournament={store.tournament}
+              dayIndex={store.dayIndex}
+              onAddMatch={(roundIndex, courtId, v) =>
+                store.addMatch(store.dayIndex, roundIndex, courtId, {
+                  gender: v.gender,
+                  homeTeam: v.homeTeam,
+                  awayTeam: v.awayTeam,
+                  requiresAssistant: v.requiresAssistant,
+                  requiresLineJudges: v.requiresLineJudges,
+                })
+              }
+              onEditMatch={applyMatch}
+              onRemoveMatch={store.removeMatch}
+              onRemoveRound={(roundIndex) => store.removeRound(store.dayIndex, roundIndex)}
+              disabled={readOnly}
+            />
+          </>
+        )}
+      </section>
     </div>
   );
 }

@@ -270,6 +270,24 @@ describe("mergeImport — re-import reconciliation (§1.4)", () => {
     expect(carriedIds).toContain(manualId);
     expect(merged.removed).not.toContain(manualId);
   });
+
+  test("warns when a manual match collides with an imported match on the same cell", () => {
+    const base = parseImport(SAMPLE).tournament;
+    // find an existing imported match's placement to collide with
+    const day0 = base.days[0];
+    const round0 = day0.rounds[0];
+    const imported = round0.matches[0];
+    const manualId = "match-" + crypto.randomUUID();
+    round0.matches.push({
+      id: manualId, courtId: imported.courtId, gender: "M",
+      requiresAssistant: true, requiresLineJudges: false, startTime: round0.startTime,
+    });
+
+    const merged = mergeImport(base, SAMPLE);
+    expect(merged.warnings.some((w) => w.includes("collides"))).toBe(true);
+    const ids = merged.tournament.days.flatMap((d) => d.rounds.flatMap((r) => r.matches.map((m) => m.id)));
+    expect(ids).toContain(manualId); // never dropped
+  });
 });
 
 describe("mergeImport — multi-file union import", () => {

@@ -372,7 +372,14 @@ export function mergeImport(existing: Tournament, input: ImportInput | ImportSou
     for (const round of exDay.rounds)
       for (const m of round.matches) {
         if (isImported(m.id)) continue;
-        findOrCreateRound(incDay, round.startTime).matches.push(m);
+        const target = findOrCreateRound(incDay, round.startTime);
+        if (target.matches.some((x) => x.courtId === m.courtId)) {
+          const court = courtNameOf(finalCourts, m.courtId);
+          warnings.push(
+            `Manual match collides with imported match at Day ${di + 1}, ${round.startTime ?? m.startTime ?? "?"}, ${court}`,
+          );
+        }
+        target.matches.push(m);
         const asg = exDay.assignments.find((a) => a.matchId === m.id);
         if (asg) incDay.assignments.push(asg);
       }

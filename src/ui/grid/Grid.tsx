@@ -29,6 +29,7 @@ export interface GridProps {
   dayIndex: number;
   onPin: (matchId: string, slot: SlotKind, pinned: boolean) => void;
   onOverride: (matchId: string, slot: SlotKind, refId: string | null) => void;
+  onToggleAssistant: (matchId: string, enabled: boolean) => void;
   onToggleLineJudges: (matchId: string, enabled: boolean) => void;
   /** Read-only mode (e.g. while generating): controls are inert. */
   disabled?: boolean;
@@ -86,6 +87,7 @@ export function Grid({
   dayIndex,
   onPin,
   onOverride,
+  onToggleAssistant,
   onToggleLineJudges,
   disabled = false,
 }: GridProps) {
@@ -154,6 +156,7 @@ export function Grid({
                        slotIssues={slotIssues}
                        onPin={onPin}
                        onOverride={onOverride}
+                       onToggleAssistant={onToggleAssistant}
                        onToggleLineJudges={onToggleLineJudges}
                       />
                     ) : (
@@ -182,6 +185,7 @@ interface MatchCellProps {
   slotIssues: Map<string, SlotIssueCode>;
   onPin: GridProps["onPin"];
   onOverride: GridProps["onOverride"];
+  onToggleAssistant: GridProps["onToggleAssistant"];
   onToggleLineJudges: GridProps["onToggleLineJudges"];
 }
 
@@ -195,6 +199,7 @@ function MatchCell({
   slotIssues,
   onPin,
   onOverride,
+  onToggleAssistant,
   onToggleLineJudges,
 }: MatchCellProps) {
   const head = assignment?.head ?? EMPTY_SLOT;
@@ -226,6 +231,15 @@ function MatchCell({
       </div>
       {teams && <div className={styles.teams}>{teams}</div>}
       <div className={styles.toggles}>
+        <button
+          type="button"
+          className={!match.requiresAssistant ? `${styles.toggle} ${styles.toggleActive}` : styles.toggle}
+          onClick={() => onToggleAssistant(match.id, !match.requiresAssistant)}
+          disabled={disabled}
+          aria-pressed={!match.requiresAssistant}
+        >
+          {t("grid.toggle.removeAssistant")}
+        </button>
         <button
           type="button"
           className={

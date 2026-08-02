@@ -43,7 +43,29 @@
       "courtName": "Court name",
       "noReferees": "No referees yet — add your roster.",
       "noCourts": "No courts yet — add courts or import a schedule.",
-      "courtsOnDay": "Courts on Day {day}"
+      "courtsOnDay": "Courts on Day {day}",
+      "buildHeading": "Schedule",
+      "noDays": "No days yet — add one to start building the schedule.",
+      "addDay": "Add day",
+      "deleteDay": "Delete day",
+      "deleteDayConfirm": "Delete Day {day} and its matches?",
+      "addSlot": "Add time slot",
+      "slotPlaceholder": "e.g. 09:00",
+      "deleteSlotConfirm": "Delete the {time} slot and its matches?"
+    },
+    "build": {
+      "addMatch": "Add match",
+      "editMatch": "Edit",
+      "gender": "Gender",
+      "home": "Home team",
+      "away": "Away team",
+      "removeAssistant": "No assistant",
+      "lineJudges": "Line judges",
+      "add": "Add",
+      "save": "Save",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "deleteSlot": "Delete slot"
     },
     "import": {
       "title": "Import from Profixio",
@@ -110,7 +132,7 @@
     "nameLabel": "Tournament name"
   },
   "grid": {
-    "toggle": { "overview": "Overview", "grid": "Grid", "lineJudges": "Line refs", "lineJudgesConfirmDisable": "Remove assigned line judges?" },
+    "toggle": { "overview": "Overview", "grid": "Grid", "lineJudges": "Line refs", "lineJudgesConfirmDisable": "Remove assigned line judges?", "removeAssistant": "No assistant" },
     "header": { "round": "Round", "court": "Court" },
     "matchLabel": "Match {match}",
     "noAssistant": "—",
